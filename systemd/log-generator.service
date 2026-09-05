@@ -1,0 +1,17 @@
+[Unit]
+Description=DevOps myfirsylog generator
+After=network-online.target rsyslog.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=RSYSLOG_HOST=127.0.0.1
+Environment=RSYSLOG_PORT=5140
+Environment=LOG_INTERVAL_SEC=3
+ExecStart=/usr/local/bin/generate_logs.sh
+Restart=always
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,330 @@
+name: devops-net
+
+x-elastic-password: &elastic-password
+  ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-DevOps_ES_1405}
+
+services:
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: devops-nginx
+    restart: unless-stopped
+    environment:
+      NGINX_USER: ${NGINX_USER:-devops}
+      NGINX_PASSWORD: ${NGINX_PASSWORD:-devops1405}
+    ports:
+      - "8090:8090"
+      - "8008:8008"
+    volumes:
+      - nginx-ssl:/etc/nginx/ssl
+    networks: [devops]
+
+  kafka:
+    image: apache/kafka:3.8.0
+    pull_policy: missing
+    container_name: devops-kafka
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_RETENTION_MS: "10800000"
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: "30000"
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --list >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 25s
+    networks: [devops]
+
+  kafka-init:
+    image: apache/kafka:3.8.0
+    pull_policy: missing
+    container_name: devops-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: "no"
+    volumes:
+      - ./scripts/kafka-init.sh:/kafka-init.sh:ro
+    entrypoint: ["/bin/bash", "/kafka-init.sh"]
+    environment:
+      KAFKA_BROKER: kafka:9092
+      KAFKA_TOPIC: ${KAFKA_TOPIC:-devops-logs}
+    networks: [devops]
+
+  rsyslog:
+    build:
+      context: ./rsyslog
+    container_name: devops-rsyslog
+    restart: unless-stopped
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    ports:
+      - "5140:5140"
+    volumes:
+      - rsyslog-logs:/var/log/devops
+      - rsyslog-spool:/var/spool/rsyslog
+    networks: [devops]
+
+  log-generator:
+    build:
+      context: ./log-generator
+    container_name: devops-log-generator
+    restart: unless-stopped
+    depends_on:
+      rsyslog:
+        condition: service_healthy
+    environment:
+      RSYSLOG_HOST: rsyslog
+      RSYSLOG_PORT: ${RSYSLOG_PORT:-5140}
+      LOG_INTERVAL_SEC: ${LOG_INTERVAL_SEC:-3}
+    networks: [devops]
+
+  ftp:
+    build:
+      context: ./ftp
+    container_name: devops-ftp
+    restart: unless-stopped
+    environment:
+      FTP_USER: ${FTP_USER:-ftpuser}
+      FTP_PASSWORD: ${FTP_PASSWORD:-ftp1405}
+      FTP_PASV_ADDRESS: ${FTP_PASV_ADDRESS:-127.0.0.1}
+    ports:
+      - "21:21"
+      - "30000-30009:30000-30009"
+    volumes:
+      - rsyslog-logs:/var/ftp:ro
+    networks: [devops]
+
+  akhq:
+    image: tchiotludo/akhq:0.25.1
+    pull_policy: missing
+    container_name: devops-akhq
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      AKHQ_CONFIGURATION: |
+        micronaut:
+          server:
+            port: 8080
+        akhq:
+          connections:
+            devops-kafka:
+              properties:
+                bootstrap.servers: "kafka:9092"
+    ports:
+      - "8080:8080"
+    networks: [devops]
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    pull_policy: missing
+    container_name: devops-elasticsearch
+    restart: unless-stopped
+    environment:
+      node.name: es01
+      cluster.name: devops-es
+      discovery.type: single-node
+      bootstrap.memory_lock: "false"
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      xpack.license.self_generated.type: basic
+      xpack.security.enrollment.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-DevOps_ES_1405}
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -s -u elastic:${ELASTIC_PASSWORD:-DevOps_ES_1405} http://127.0.0.1:9200/_cluster/health | grep -qE 'green|yellow'",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+    networks: [devops]
+
+  es-setup:
+    build:
+      context: ./elk/setup
+    container_name: devops-es-setup
+    restart: "no"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      SETUP_PHASE: es
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-DevOps_ES_1405}
+      KIBANA_SYSTEM_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:-DevOps_KB_1405}
+      LOGSTASH_USER: ${LOGSTASH_USER:-logstash_internal}
+      LOGSTASH_PASSWORD: ${LOGSTASH_PASSWORD:-DevOps_LS_1405}
+    networks: [devops]
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.3
+    pull_policy: missing
+    container_name: devops-logstash
+    restart: unless-stopped
+    depends_on:
+      es-setup:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      LS_JAVA_OPTS: -Xms256m -Xmx256m
+      LOGSTASH_USER: ${LOGSTASH_USER:-logstash_internal}
+      LOGSTASH_PASSWORD: ${LOGSTASH_PASSWORD:-DevOps_LS_1405}
+      xpack.monitoring.enabled: "false"
+    volumes:
+      - ./elk/logstash/pipeline/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    networks: [devops]
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    pull_policy: missing
+    container_name: devops-kibana
+    restart: unless-stopped
+    depends_on:
+      es-setup:
+        condition: service_completed_successfully
+    environment:
+      SERVER_NAME: kibana
+      SERVER_HOST: "0.0.0.0"
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:-DevOps_KB_1405}
+      TELEMETRY_ENABLED: "false"
+      MONITORING_UI_CONTAINER_ELASTICSEARCH_ENABLED: "true"
+      XPACK_SECURITY_ENCRYPTIONKEY: devops1405devops1405devops1405cc
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: devops1405devops1405devops1405aa
+      XPACK_REPORTING_ENCRYPTIONKEY: devops1405devops1405devops1405bb
+    ports:
+      - "5601:5601"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5601/api/status | grep -qE '200|401'",
+        ]
+      interval: 20s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+    networks: [devops]
+
+  kibana-setup:
+    build:
+      context: ./elk/setup
+    container_name: devops-kibana-setup
+    restart: "no"
+    depends_on:
+      kibana:
+        condition: service_healthy
+    environment:
+      SETUP_PHASE: kibana
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      KIBANA_URL: http://kibana:5601
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-DevOps_ES_1405}
+      KIBANA_SYSTEM_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:-DevOps_KB_1405}
+      LOGSTASH_USER: ${LOGSTASH_USER:-logstash_internal}
+      LOGSTASH_PASSWORD: ${LOGSTASH_PASSWORD:-DevOps_LS_1405}
+    networks: [devops]
+
+  ops-portal:
+    build:
+      context: ./ops-portal
+    container_name: devops-ops-portal
+    restart: unless-stopped
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-DevOps_ES_1405}
+      NGINX_USER: ${NGINX_USER:-devops}
+      NGINX_PASSWORD: ${NGINX_PASSWORD:-devops1405}
+    ports:
+      - "8888:8888"
+    networks: [devops]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    pull_policy: missing
+    container_name: devops-prometheus
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=12h
+    ports:
+      - "9090:9090"
+    networks: [devops]
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    pull_policy: missing
+    container_name: devops-blackbox
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    volumes:
+      - ./monitoring/blackbox/config.yml:/config/blackbox.yml:ro
+    command: ["--config.file=/config/blackbox.yml"]
+    networks: [devops]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    pull_policy: missing
+    container_name: devops-grafana
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: devops1405
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: http://localhost:3000
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    networks: [devops]
+
+volumes:
+  nginx-ssl:
+  rsyslog-logs:
+  rsyslog-spool:
+  es-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  devops:
+    name: devops-net
+    driver: bridge

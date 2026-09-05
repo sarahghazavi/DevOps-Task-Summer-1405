@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>DevOps Local Zone · تهران</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --card: rgba(12, 28, 51, 0.78);
+      --line: rgba(94, 234, 212, 0.25);
+      --accent: #5eead4;
+      --accent-2: #fbbf24;
+      --text: #e8f1ff;
+      --muted: #93a4c0;
+      --danger: #fb7185;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Tahoma, "Segoe UI", Vazirmatn, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 80% -10%, rgba(94, 234, 212, 0.18), transparent 50%),
+        radial-gradient(900px 400px at -10% 110%, rgba(251, 191, 36, 0.12), transparent 45%),
+        linear-gradient(180deg, #07111f 0%, #0b1b33 100%);
+    }
+    .skyline {
+      position: fixed; inset: auto 0 0 0; height: 140px; pointer-events: none;
+      background: linear-gradient(to top, rgba(7,17,31,1), transparent),
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(94,234,212,.08) 18px 20px);
+      clip-path: polygon(0 100%, 0 70%, 6% 70%, 6% 40%, 10% 40%, 10% 62%, 16% 62%, 16% 28%, 22% 28%, 22% 55%, 30% 55%, 30% 18%, 38% 18%, 38% 48%, 48% 48%, 48% 22%, 56% 22%, 56% 60%, 64% 60%, 64% 30%, 72% 30%, 72% 50%, 80% 50%, 80% 15%, 88% 15%, 88% 58%, 100% 58%, 100% 100%);
+      opacity: .45;
+    }
+    header {
+      max-width: 1100px; margin: 0 auto; padding: 36px 24px 8px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    }
+    .badge {
+      display: inline-flex; gap: 8px; align-items: center;
+      border: 1px solid var(--line); background: rgba(94,234,212,.08);
+      color: var(--accent); border-radius: 999px; padding: 6px 12px; font-size: 12px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 46px); margin: 12px 0 8px; letter-spacing: -0.03em; }
+    .sub { color: var(--muted); max-width: 640px; line-height: 1.8; }
+    .ltr { direction: ltr; text-align: left; font-family: Consolas, "Courier New", monospace; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px 24px 80px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px; backdrop-filter: blur(10px);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--accent); }
+    .ok { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--accent-2); }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; direction: ltr; justify-content: flex-start; }
+    .node {
+      border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 12px;
+      background: #0a1a30;
+    }
+    .arrow { color: var(--accent-2); }
+    pre {
+      background: #061018; color: #d1fae5; padding: 14px; border-radius: 12px;
+      overflow: auto; font-size: 12px; line-height: 1.55; direction: ltr; text-align: left;
+      border: 1px solid var(--line);
+    }
+    .clock { font-variant-numeric: tabular-nums; font-size: 28px; margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td, th { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: right; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pulse 1.6s infinite; display: inline-block; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52,211,153,.7); }
+      70% { box-shadow: 0 0 0 10px rgba(52,211,153,0); }
+      100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+    }
+    footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="skyline" aria-hidden="true"></div>
+  <header>
+    <div>
+      <span class="badge"><span class="pulse"></span> Local Zone · Port 8090 · HTTPS + Basic Auth</span>
+      <h1>رصدخانه دواپس تهران</h1>
+      <p class="sub">صفحه استاتیک مسیر <b dir="ltr">/local</b> — محتوا دلخواه با تم تهران، چک‌لیست امنیتی Nginx و نمای پایپ‌لاین گردش داده. این صفحه فقط بعد از Basic Authentication دیده می‌شود.</p>
+    </div>
+    <div class="card" style="min-width:210px">
+      <h2>ساعت تهران</h2>
+      <p class="clock" id="clock">--:--:--</p>
+      <p class="sub" id="date"></p>
+    </div>
+  </header>
+  <main>
+    <section class="grid">
+      <article class="card">
+        <h2>نصب Nginx</h2>
+        <p>این کانتینر Nginx را از <b>مخزن RPM راکی‌لینوکس</b> نصب کرده و با Docker بالا آمده است. اسکریپت نصب لوکال/از سورس هم در ریپو هست.</p>
+      </article>
+      <article class="card">
+        <h2>امنیت</h2>
+        <p>Version: <span class="ok">Hidden</span></p>
+        <p>XSS Protection: <span class="ok">Enabled</span></p>
+        <p>HTTPS: <span class="ok">Forced (TLS 1.2/1.3)</span></p>
+        <p>MIME sniffing: <span class="ok">Disabled (nosniff)</span></p>
+      </article>
+      <article class="card">
+        <h2>مسیرها</h2>
+        <p dir="ltr" class="ltr">https://Local-IP:8090/local → static + auth</p>
+        <p dir="ltr" class="ltr">https://Local-IP:8008/net → Google</p>
+      </article>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2>گردش داده</h2>
+      <div class="flow">
+        <span class="node">Bash Script</span><span class="arrow">→ :5140</span>
+        <span class="node">Rsyslog</span><span class="arrow">→ file + Kafka</span>
+        <span class="node">FTP</span><span class="arrow">/</span>
+        <span class="node">AKHQ</span>
+        <span class="node">ELK + ILM</span>
+      </div>
+    </section>
+
+    <section class="grid" style="margin-top:16px">
+      <article class="card">
+        <h2>نمونه لاگ myfirsylog</h2>
+        <pre id="sample">{
+  "iran": {
+    "city": "tehran",
+    "population": "$randomlongint",
+    "men": "int",
+    "women": "population/$randomshortint",
+    "hOffset": "2*population",
+    "vOffset": 100,
+    "weather": "sun1.city = (sun1.city / 100) * 90;"
+  }
+}</pre>
+      </article>
+      <article class="card">
+        <h2>Tehran snapshot</h2>
+        <table>
+          <tr><th>شهر</th><td>تهران</td></tr>
+          <tr><th>جمعیت نمونه</th><td id="pop">—</td></tr>
+          <tr><th>hOffset = 2×population</th><td id="hoff">—</td></tr>
+          <tr><th>vOffset</th><td>100</td></tr>
+          <tr><th>شاخص آفتاب</th><td id="sun">—</td></tr>
+        </table>
+      </article>
+    </section>
+    <footer>
+      تسک دواپس · مرداد ۱۴۰۵ · Basic Authentication فعال است · Server token مخفی است.
+    </footer>
+  </main>
+  <script>
+    const fmt = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const dfmt = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    function tick() {
+      const now = new Date();
+      document.getElementById("clock").textContent = fmt.format(now);
+      document.getElementById("date").textContent = dfmt.format(now);
+    }
+    tick();
+    setInterval(tick, 1000);
+    const population = Math.floor(Math.random() * 14000000) + 1000000;
+    const sun0 = 60 + Math.random() * 40;
+    const sun1 = (sun0 / 100) * 90;
+    document.getElementById("pop").textContent = population.toLocaleString("fa-IR");
+    document.getElementById("hoff").textContent = (2 * population).toLocaleString("fa-IR");
+    document.getElementById("sun").textContent = sun1.toFixed(2) + "  (از فرمول sun1.city)";
+  </script>
+</body>
+</html>

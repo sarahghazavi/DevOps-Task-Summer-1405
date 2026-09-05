@@ -1,0 +1,10 @@
+server.name: kibana
+server.host: "0.0.0.0"
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+elasticsearch.username: "kibana_system"
+xpack.encryptedSavedObjects.encryptionKey: devops1405devops1405devops1405aa
+xpack.reporting.encryptionKey: devops1405devops1405devops1405bb
+xpack.security.encryptionKey: devops1405devops1405devops1405cc
+monitoring.ui.container.elasticsearch.enabled: true
+telemetry.optIn: false
+newsfeed.enabled: false

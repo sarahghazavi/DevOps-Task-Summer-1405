@@ -1,0 +1,2 @@
+- pipeline.id: devops-logs
+  path.config: "/usr/share/logstash/pipeline/logstash.conf"

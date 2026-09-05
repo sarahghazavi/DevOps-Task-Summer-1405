@@ -1,0 +1,16 @@
+akhq:
+  server:
+    access-log:
+      enabled: true
+  connections:
+    devops-kafka:
+      properties:
+        bootstrap.servers: "kafka:9092"
+      topics:
+        default-view: ALL
+      ui-options:
+        topic:
+          skip-internal: false
+micronaut:
+  server:
+    port: 8080

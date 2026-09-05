@@ -1,0 +1,12 @@
+[Unit]
+Description=Rsyslog DevOps pipeline (file + kafka)
+After=network.target
+
+[Service]
+Type=notify
+ExecStart=/usr/sbin/rsyslogd -n -f /etc/rsyslog.d/devops.conf
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

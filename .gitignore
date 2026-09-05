@@ -1,0 +1,14 @@
+.env
+nginx/ssl/*.crt
+nginx/ssl/*.key
+nginx/ssl/*.pem
+__pycache__/
+*.pyc
+.pytest_cache/
+_pdf_extract/
+data/
+*.log
+.idea/
+.vscode/
+thumbs.db
+.DS_Store
