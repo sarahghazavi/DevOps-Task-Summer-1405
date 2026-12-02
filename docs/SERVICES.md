@@ -21,17 +21,26 @@ UI مدیریت Kafka: دیدن تاپیک، پیام‌ها، کانفیگ ری
 دسترسی از بیرون VM به همان ولوم فایل rsyslog. کاربر `ftpuser`، نوشتن غیرفعال، PASV روی ۳۰۰۰۰–۳۰۰۰۹. `pasv_address` برای کلاینت روی ویندوز `127.0.0.1` است.
 
 ## Logstash
-مصرف‌کننده Kafka، Grok روی الگوی `myfirsylog : TIMESTAMP hello devops JSON`، پارس JSON تودرتوی `iran.*`، ایندکس روزانه `devops-logs-YYYY.MM.dd`.
+مصرف‌کننده Kafka، پردازش Grok و JSON تودرتوی iran.*.
+نوشتن داده‌ها از طریق Write Alias ثابت `devops-logs-write` انجام می‌شود.
 
 ## Elasticsearch + ILM
-ایندکس و جستجو. سیاست دستی `devops-logs-policy`:
 
-- **hot** از ابتدا، اولویت بالا
-- **warm** بعد از ۱ ساعت، readonly
-- **cold** بعد از ۳ ساعت (هم‌تراز ریتنشن Kafka)
-- **delete** بعد از ۱۲ ساعت
+سیاست فعال: `devops-logs-rollover-policy`
 
-سیاست دوم `devops-logs-rollover-policy` برای سناریوی rollover جداگانه ساخته می‌شود.
+- Hot: Rollover after 1h or 512MB primary shard size.
+- Warm: 1h after rollover, read-only.
+- Cold: 3h after rollover.
+- Delete: 12h after rollover.
+
+Initial index: `devops-logs-000001`.
+Elasticsearch automatically manages the write alias and subsequent indices.
+Logstash does not manage ILM or index templates.
+
+Warm and cold are logical lifecycle phases in this single-node lab.
+
+The legacy daily index from the initial runtime audit is retained
+outside ILM as historical validation evidence.
 
 ## Kibana
 Discover روی `devops-logs*` و دو داشبورد نمونه: نرخ لاگ / جمعیت / شهر / شاخص آفتاب.

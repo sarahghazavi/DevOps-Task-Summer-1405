@@ -169,7 +169,8 @@ INDEX_TEMPLATE = {
         "settings": {
             "number_of_shards": 1,
             "number_of_replicas": 0,
-            "index.lifecycle.name": "devops-logs-policy",
+            "index.lifecycle.name": "devops-logs-rollover-policy",
+            "index.lifecycle.rollover_alias": "devops-logs-write",
         },
         "mappings": {
             "properties": {
@@ -203,28 +204,91 @@ INDEX_TEMPLATE = {
 }
 
 
+def require_success(result):
+    code, body = result
+    if not 200 <= code < 300:
+        raise RuntimeError(f"Elasticsearch setup failed: {code} {body}")
+    return body
+
+
 def configure_ilm():
-    put("/_ilm/policy/devops-logs-policy", ILM_POLICY)
-    put(
+    require_success(put("/_ilm/policy/devops-logs-policy", ILM_POLICY))
+
+    require_success(put(
         "/_ilm/policy/devops-logs-rollover-policy",
         {
             "policy": {
-                "_meta": {"description": "Optional rollover ILM (1h hot, 3h cold, 12h delete)"},
+                "_meta": {
+                    "description": "Manual rollover ILM for DevOps logs"
+                },
                 "phases": {
                     "hot": {
                         "actions": {
-                            "rollover": {"max_age": "1h", "max_primary_shard_size": "512mb"},
-                            "set_priority": {"priority": 100},
+                            "rollover": {
+                                "max_age": "1h",
+                                "max_primary_shard_size": "512mb"
+                            },
+                            "set_priority": {"priority": 100}
                         }
                     },
-                    "warm": {"min_age": "1h", "actions": {"readonly": {}, "set_priority": {"priority": 50}}},
-                    "cold": {"min_age": "3h", "actions": {"set_priority": {"priority": 0}}},
-                    "delete": {"min_age": "12h", "actions": {"delete": {}}},
-                },
+                    "warm": {
+                        "min_age": "1h",
+                        "actions": {
+                            "readonly": {},
+                            "set_priority": {"priority": 50}
+                        }
+                    },
+                    "cold": {
+                        "min_age": "3h",
+                        "actions": {
+                            "set_priority": {"priority": 0}
+                        }
+                    },
+                    "delete": {
+                        "min_age": "12h",
+                        "actions": {"delete": {}}
+                    }
+                }
             }
-        },
+        }
+    ))
+
+    require_success(put(
+        "/_index_template/devops-logs-template",
+        INDEX_TEMPLATE
+    ))
+
+    alias = "devops-logs-write"
+
+    code, body = req(
+        f"{ES}/_alias/{alias}",
+        auth=("elastic", ELASTIC_PASSWORD)
     )
-    put("/_index_template/devops-logs-template", INDEX_TEMPLATE)
+
+    if code == 404:
+        require_success(put(
+            "/devops-logs-000001",
+            {
+                "aliases": {
+                    alias: {"is_write_index": True}
+                }
+            }
+        ))
+        print("[setup] initial rollover index created")
+
+    elif code == 200:
+        writers = [
+            name for name, info in body.items()
+            if info.get("aliases", {}).get(alias, {}).get("is_write_index")
+            is True
+        ]
+        if len(writers) != 1:
+            raise RuntimeError(f"Invalid write alias: {writers}")
+        print("[setup] existing write index:", writers[0])
+
+    else:
+        raise RuntimeError(f"Alias check failed: {code} {body}")
+
 
 
 def kibana_req(path, method="GET", data=None):

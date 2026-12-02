@@ -20,7 +20,7 @@
 | **۱۲** | **مانیتورینگ Kafka با AKHQ و ریتنشن ۳ ساعته** | سرویس AKHQ روی پورت `8080` + اعمال تنظیمات `KAFKA_LOG_RETENTION_MS=10800000` (۳ ساعت) در بروکر Kafka و اسکریپت init |
 | **۱۳** | **سرویس FTP خارج از VM** | کانتینر FTP (vsftpd) روی پورت `21` و بازه PASV `30000-30009` جهت دسترسی کاربر 외부 به دایرکتوری لاگ‌های rsyslog |
 | **۱۴** | **راه اندازی ELK Stack و داشبوردهای Kibana** | خط لوله Logstash (`Kafka` -> `Logstash` -> `Elasticsearch`) و ایجاد خودکار داشبورد نمونه در Kibana روی پورت `5601` |
-| **۱۵** | **تنظیم دستی مدیریت دوره زندگی داده‌ها (ILM)** | ساخت سیاست ILM با نام `devops-logs-policy` در Elasticsearch با ۴ فاز: Hot (آغازین)، Warm (پس از ۱ ساعت)، Cold (پس از ۳ ساعت) و Delete (پس از ۱۲ ساعت) |
+| **۱۵** | **تنظیم دستی مدیریت دوره زندگی داده‌ها (ILM)** | ساخت سیاست ILM با نام `devops-logs-rollover-policy` در Elasticsearch با ۴ فاز: Hot (Rollover پس از ۱ ساعت یا 512MB)، Warm (۱ ساعت پس از Rollover)، Cold (۳ ساعت پس از Rollover) و Delete (۱۲ ساعت پس از Rollover) |
 
 ---
 
@@ -134,7 +134,7 @@ python tests/test_all.py -v
 2. پاسخ `200 OK` روی `8090/local/` با Basic Auth و صحت هدرهای امنیتی (`nosniff`, `X-XSS-Protection`, عدم نمایش ورژن `Server`).
 3. پاسخ `302 Redirect` روی `8008/net` به سمت `https://www.google.com/`.
 4. اتصال به FTP، ورود با `ftpuser` و خواندن فایل لاگ `myfirstlog.log` شامل عبارت `myfirsylog` و کلید `tehran`.
-5. بررسی وجود سیاست ILM `devops-logs-policy` با فازهای `hot`, `warm`, `cold`, `delete` در Elasticsearch.
+5. بررسی وجود سیاست ILM `devops-logs-rollover-policy` با فازهای `hot`, `warm`, `cold`, `delete` در Elasticsearch.
 6. بررسی وجود سند لاگ پارس شده در Elasticsearch و تطابق فرمول ریاضی `hOffset = 2 * population`.
 7. بررسی در دسترس بودن AKHQ، Ops Portal و Kibana.
 
@@ -168,7 +168,7 @@ curl -u ftpuser:ftp1405 ftp://localhost:21/myfirstlog.log | tail -n 5
 
 #### ۵. بررسی Elasticsearch و سیاست ILM:
 ```bash
-curl -u elastic:DevOps_ES_1405 http://localhost:9200/_ilm/policy/devops-logs-policy | jq .
+curl -u elastic:DevOps_ES_1405 http://localhost:9200/_ilm/policy/devops-logs-rollover-policy | jq .
 ```
 
 #### ۶. بررسی داده‌های ذخیره شده در Elasticsearch:

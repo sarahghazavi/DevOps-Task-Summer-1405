@@ -185,19 +185,19 @@ def main() -> int:
     (ok if code == 200 and cluster.get("status") in {"green", "yellow"} else fail)(
         f"ES health {cluster.get('status')}"
     )
-    code, _, body = http("http://127.0.0.1:9200/_ilm/policy/devops-logs-policy", es)
-    phases = json.loads(body)["devops-logs-policy"]["policy"]["phases"]
+    code, _, body = http("http://127.0.0.1:9200/_ilm/policy/devops-logs-rollover-policy", es)
+    phases = json.loads(body)["devops-logs-rollover-policy"]["policy"]["phases"]
     (ok if all(p in phases for p in ("hot", "warm", "cold", "delete")) else fail)(
         f"ILM phases={list(phases)}"
     )
-    code, _, body = http("http://127.0.0.1:9200/devops-logs-*/_count", es)
+    code, _, body = http("http://127.0.0.1:9200/devops-logs-write/_count", es)
     count1 = json.loads(body)["count"]
     (ok if count1 >= 1 else fail)(f"ES doc count={count1}")
-    time.sleep(6)
-    code, _, body = http("http://127.0.0.1:9200/devops-logs-*/_count", es)
+    time.sleep(15)
+    code, _, body = http("http://127.0.0.1:9200/devops-logs-write/_count", es)
     count2 = json.loads(body)["count"]
-    (ok if count2 >= count1 else fail)(f"ES still ingesting {count1} -> {count2}")
-    code, _, body = http("http://127.0.0.1:9200/devops-logs-*/_search?q=iran.city:tehran&size=1", es)
+    (ok if count2 > count1 else fail)(f"ES still ingesting {count1} -> {count2}")
+    code, _, body = http("http://127.0.0.1:9200/devops-logs-write/_search?q=iran.city:tehran&size=1", es)
     hits = json.loads(body)["hits"]["hits"]
     (ok if hits else fail)("ES has iran.city=tehran")
     if hits:

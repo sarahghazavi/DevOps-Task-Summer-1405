@@ -129,16 +129,46 @@ class PipelineTests(unittest.TestCase):
     def test_elasticsearch_has_docs_and_ilm(self):
         headers = {"Authorization": auth_header("elastic", ELASTIC_PASSWORD)}
         wait_http("http://127.0.0.1:9200/_cluster/health", {200}, headers, tries=60, delay=4)
-        code, _, body = http("http://127.0.0.1:9200/_ilm/policy/devops-logs-policy", headers)
+        code, _, body = http("http://127.0.0.1:9200/_ilm/policy/devops-logs-rollover-policy", headers)
         self.assertEqual(code, 200)
         policy = json.loads(body.decode())
-        phases = policy["devops-logs-policy"]["policy"]["phases"]
+        phases = policy["devops-logs-rollover-policy"]["policy"]["phases"]
         for name in ("hot", "warm", "cold", "delete"):
             self.assertIn(name, phases)
+        self.assertIn("rollover", phases["hot"]["actions"])
+
+        code, _, body = http(
+            "http://127.0.0.1:9200/_alias/devops-logs-write",
+            headers,
+        )
+        self.assertEqual(code, 200)
+
+        aliases = json.loads(body)
+        writers = [
+            name for name, info in aliases.items()
+            if info["aliases"]["devops-logs-write"].get(
+                "is_write_index"
+            ) is True
+        ]
+        self.assertEqual(len(writers), 1)
+
+        code, _, body = http(
+            f"http://127.0.0.1:9200/{writers[0]}/_ilm/explain",
+            headers,
+        )
+        self.assertEqual(code, 200)
+
+        ilm = json.loads(body)["indices"][writers[0]]
+        self.assertTrue(ilm["managed"])
+        self.assertEqual(
+            ilm["policy"], "devops-logs-rollover-policy"
+        )
+        self.assertNotEqual(ilm.get("step"), "ERROR")
+
         deadline = time.time() + 180
         count = 0
         while time.time() < deadline:
-            code, _, body = http("http://127.0.0.1:9200/devops-logs-*/_count", headers)
+            code, _, body = http("http://127.0.0.1:9200/devops-logs-write/_count", headers)
             if code == 200:
                 count = json.loads(body.decode()).get("count", 0)
                 if count >= 1:
@@ -146,7 +176,7 @@ class PipelineTests(unittest.TestCase):
             time.sleep(4)
         self.assertGreaterEqual(count, 1, "expected at least one log in Elasticsearch")
         code, _, body = http(
-            "http://127.0.0.1:9200/devops-logs-*/_search?q=iran.city:tehran&size=1",
+            "http://127.0.0.1:9200/devops-logs-write/_search?q=iran.city:tehran&size=1",
             headers,
         )
         self.assertEqual(code, 200)
