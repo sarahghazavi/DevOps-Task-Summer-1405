@@ -27,22 +27,18 @@ emit_one() {
 
 send_line() {
   local line="$1"
-  if (echo >/dev/tcp/"$HOST"/"$PORT") >/dev/null 2>&1; then
-    printf '%s\n' "$line" >/dev/tcp/"$HOST"/"$PORT"
-    return 0
-  fi
-  if command -v nc >/dev/null 2>&1; then
-    printf '%s\n' "$line" | nc -w 2 "$HOST" "$PORT"
-    return 0
-  fi
-  echo "cannot reach ${HOST}:${PORT}" >&2
-  return 1
+
+  timeout --kill-after=1s 5s bash -c '
+    printf "%s\\n" "$1" > /dev/tcp/"$2"/"$3"
+  ' bash "$line" "$HOST" "$PORT"
 }
 
 if [[ "${1:-}" == "--once" ]]; then
   emit_one
   exit 0
 fi
+
+trap 'echo "[generator] stopping gracefully"; exit 0' TERM INT
 
 echo "[generator] sending myfirsylog to ${HOST}:${PORT} every ${INTERVAL}s"
 while true; do
@@ -52,5 +48,6 @@ while true; do
   else
     echo "[generator] retry in ${INTERVAL}s" >&2
   fi
-  sleep "$INTERVAL"
+  sleep "$INTERVAL" &
+  wait "$!"
 done
