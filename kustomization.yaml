@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: devops
+
+resources:
+  - k8s/namespace.yaml
+
+configMapGenerator:
+  - name: pipeline-config
+    literals:
+      - KAFKA_BROKER=kafka:9092
+      - KAFKA_TOPIC=devops-logs
+      - RSYSLOG_HOST=rsyslog
+      - RSYSLOG_PORT=5140
+      - LOG_INTERVAL_SEC=3
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - KIBANA_URL=http://kibana:5601
+      - LOGSTASH_USER=logstash_internal
+      - FTP_PASV_ADDRESS=192.168.50.129
+      - FTP_USER=ftpuser
+      - NGINX_USER=devops
+
+  - name: kafka-init-config
+    files:
+      - kafka-init.sh=scripts/kafka-init.sh
+
+  - name: logstash-pipeline
+    files:
+      - logstash.conf=elk/logstash/pipeline/logstash.conf
