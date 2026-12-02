@@ -1,0 +1,22 @@
+services:
+  akhq:
+    environment:
+      MICRONAUT_SECURITY_TOKEN_JWT_SIGNATURES_SECRET_GENERATOR_SECRET: "${AKHQ_JWT_SECRET:?AKHQ JWT secret required}"
+      AKHQ_CONFIGURATION: |
+        micronaut:
+          server:
+            port: 8080
+          security:
+            enabled: true
+        akhq:
+          connections:
+            devops-kafka:
+              properties:
+                bootstrap.servers: "kafka:9092"
+          security:
+            default-group: no-roles
+            basic-auth:
+              - username: devops-reader
+                password: "${AKHQ_READER_PASSWORD_SHA256:?AKHQ password hash required}"
+                groups:
+                  - reader

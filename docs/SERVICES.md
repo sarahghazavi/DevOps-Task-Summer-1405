@@ -26,10 +26,48 @@ Reverse proxy / وب‌سرور. در این سناریو دو `server` جدا �
 
 
 ## AKHQ
-UI مدیریت Kafka: دیدن تاپیک، پیام‌ها، کانفیگ ریتنشن، consumer group مربوط به Logstash.
+
+Kafka management and monitoring UI.
+
+Optional security configuration: `compose.akhq-security.yml`.
+
+- Authentication: Basic Auth.
+- Anonymous group: no-roles.
+- Authenticated user: devops-reader.
+- Authorization group: reader.
+- Password hash and JWT signing secret are stored in the local `.env`.
+- The `.env` file is excluded from Git and uses permissions 600.
+- Anonymous API access returns HTTP 401.
+- Authenticated topic access returns HTTP 200.
+- Reader topic deletion returns HTTP 403.
+
+The base Compose configuration does not enable this security override.
+AKHQ uses HTTP, and direct Kafka access is not protected by AKHQ RBAC.
 
 ## FTP (vsftpd)
-دسترسی از بیرون VM به همان ولوم فایل rsyslog. کاربر `ftpuser`، نوشتن غیرفعال، PASV روی ۳۰۰۰۰–۳۰۰۰۹. `pasv_address` برای کلاینت روی ویندوز `127.0.0.1` است.
+
+- Authenticated user access only.
+- Anonymous login disabled.
+- Uploads rejected by vsftpd.
+- Shared rsyslog volume mounted read-only.
+- Passive ports: 30000-30009.
+- Set FTP_PASV_ADDRESS to the reachable Docker host IP.
+- Current VMware lab address: 192.168.50.129.
+- Localhost-only installations may use 127.0.0.1.
+
+FTP login, download, anonymous login rejection and upload rejection
+were validated.
+
+## Lab Security Limitations
+
+This project is an educational, isolated lab, not a production deployment.
+
+- Default demonstration credentials must not be used in production.
+- FTP, Kafka and internal ELK connections are unencrypted.
+- AKHQ authentication does not secure direct broker connections.
+- Nginx uses self-signed TLS certificates.
+- Single-node storage does not provide high availability.
+- Secrets require appropriate management in the Kubernetes deployment.
 
 ## Logstash
 مصرف‌کننده Kafka، پردازش Grok و JSON تودرتوی iran.*.
