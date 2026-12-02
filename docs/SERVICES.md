@@ -14,6 +14,17 @@ Reverse proxy / وب‌سرور. در این سناریو دو `server` جدا �
 ## Kafka
 بافری بین جمع‌آوری و ELK. حالت KRaft (بدون ZooKeeper). ریتنشن تاپیک `10800000` میلی‌ثانیه = ۳ ساعت. سه پارتیشن برای موازی‌سازی مصرف Logstash.
 
+### Kafka Persistent Storage
+
+- Named volume: `kafka-data`
+- Data directory: `/var/lib/kafka/data`
+- KRaft metadata and consumer offsets share the persistent volume.
+- Existing broker data was migrated without resetting the cluster ID,
+  topic ID or committed consumer offsets.
+- Topic retention remains 3 hours.
+- Storage persistence does not provide replication or high availability.
+
+
 ## AKHQ
 UI مدیریت Kafka: دیدن تاپیک، پیام‌ها، کانفیگ ریتنشن، consumer group مربوط به Logstash.
 
