@@ -14,6 +14,7 @@ resources:
   - k8s/jobs/kibana-setup.yaml
   - k8s/storage/rsyslog.yaml
   - k8s/services/rsyslog.yaml
+  - k8s/services/ftp.yaml
   - k8s/deployments/rsyslog.yaml
   - k8s/deployments/log-generator.yaml
   - k8s/deployments/ftp.yaml

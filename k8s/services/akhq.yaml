@@ -3,7 +3,8 @@ kind: Service
 metadata:
   name: akhq
 spec:
-  type: ClusterIP
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
   selector:
     app: akhq
   ports:
