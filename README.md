@@ -1,5 +1,18 @@
 # گزارش جامع و راهنمای اجرای تسک دواپس (DevOps Scenario & Data Pipeline)
 
+## Kubernetes Migration (K3s)
+
+The core application stack runs on single-node K3s.
+
+See the [Kubernetes Guide](docs/KUBERNETES.md)
+for architecture, deployment and validation.
+
+The original Docker Compose implementation
+remains available separately.
+
+---
+
+
 این پروژه پیاده‌سازی کامل و عملیاتی سناریوهای ارزیابی دواپس شامل سناریوی وب‌سرور Nginx (با الزامات امنیتی و احراز هویت)، سناریوی گردش داده (Data Pipeline) شامل اسکریپت Bash تولید لاگ، سرویس `systemd`، جمع‌آوری با Rsyslog، انتقال به Kafka، مانیتورینگ با AKHQ، اشتراک‌گذاری از طریق FTP، ذخیره‌سازی و تجسم داده‌ها در ELK Stack (Logstash, Elasticsearch, Kibana) و مدیریت چرخه حیات داده‌ها (ILM) می‌باشد.
 
 ## 📋 نگاشت الزامات تسک به پیاده‌سازی
