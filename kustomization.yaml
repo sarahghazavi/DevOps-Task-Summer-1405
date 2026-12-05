@@ -5,6 +5,10 @@ namespace: devops
 
 resources:
   - k8s/namespace.yaml
+  - k8s/services/kafka.yaml
+  - k8s/services/elasticsearch.yaml
+  - k8s/statefulsets/kafka.yaml
+  - k8s/statefulsets/elasticsearch.yaml
 
 configMapGenerator:
   - name: pipeline-config
