@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rsyslog
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: rsyslog
+
+  template:
+    metadata:
+      labels:
+        app: rsyslog
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+
+      initContainers:
+        - name: storage-permissions
+          image: devops-net-rsyslog:latest
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              chown root:root /var/log/devops /var/spool/rsyslog
+              chmod 755 /var/log/devops /var/spool/rsyslog
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: logs
+              mountPath: /var/log/devops
+            - name: spool
+              mountPath: /var/spool/rsyslog
+
+      containers:
+        - name: rsyslog
+          image: devops-net-rsyslog:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: syslog
+              containerPort: 5140
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+
+          readinessProbe:
+            tcpSocket:
+              port: 5140
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          volumeMounts:
+            - name: logs
+              mountPath: /var/log/devops
+            - name: spool
+              mountPath: /var/spool/rsyslog
+
+      volumes:
+        - name: logs
+          persistentVolumeClaim:
+            claimName: rsyslog-logs
+        - name: spool
+          persistentVolumeClaim:
+            claimName: rsyslog-spool

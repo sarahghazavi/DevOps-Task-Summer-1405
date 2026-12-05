@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-generator
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: log-generator
+
+  template:
+    metadata:
+      labels:
+        app: log-generator
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 15
+
+      initContainers:
+        - name: wait-rsyslog
+          image: devops-net-log-generator:latest
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              for i in $(seq 1 60); do
+                if nc -z -w 2 rsyslog 5140; then
+                  echo "Rsyslog is reachable"
+                  exit 0
+                fi
+                sleep 2
+              done
+              exit 1
+
+      containers:
+        - name: log-generator
+          image: devops-net-log-generator:latest
+          imagePullPolicy: IfNotPresent
+
+          envFrom:
+            - configMapRef:
+                name: pipeline-config
+
+          resources:
+            requests:
+              cpu: 25m
+              memory: 16Mi
+            limits:
+              memory: 128Mi

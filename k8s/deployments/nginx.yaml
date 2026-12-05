@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+
+      containers:
+        - name: nginx
+          image: devops-net-nginx:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: local-https
+              containerPort: 8090
+            - name: net-https
+              containerPort: 8008
+
+          env:
+            - name: NGINX_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: pipeline-config
+                  key: NGINX_USER
+            - name: NGINX_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nginx-secret
+                  key: NGINX_PASSWORD
+
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  curl -kfsS https://127.0.0.1:8090/healthz >/dev/null
+                  curl -kfsS https://127.0.0.1:8008/healthz >/dev/null
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 5
+
+          volumeMounts:
+            - name: ssl
+              mountPath: /etc/nginx/ssl
+
+      volumes:
+        - name: ssl
+          persistentVolumeClaim:
+            claimName: nginx-ssl

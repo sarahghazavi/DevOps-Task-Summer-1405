@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+spec:
+  type: ClusterIP
+  selector:
+    app: nginx
+  ports:
+    - name: local-https
+      port: 8090
+      targetPort: 8090
+    - name: net-https
+      port: 8008
+      targetPort: 8008

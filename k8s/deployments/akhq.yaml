@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: akhq
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: akhq
+
+  template:
+    metadata:
+      labels:
+        app: akhq
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+
+      containers:
+        - name: akhq
+          image: tchiotludo/akhq:0.25.1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8080
+
+          envFrom:
+            - secretRef:
+                name: akhq-secret
+
+          env:
+            - name: JAVA_OPTS
+              value: "-Xms128m -Xmx384m"
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 1024Mi
+
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 60
+
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 3

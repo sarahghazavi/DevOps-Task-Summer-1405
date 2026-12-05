@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logstash
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: logstash
+
+  template:
+    metadata:
+      labels:
+        app: logstash
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+
+      containers:
+        - name: logstash
+          image: docker.io/library/logstash:8.15.3
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: monitoring
+              containerPort: 9600
+
+          env:
+            - name: LS_JAVA_OPTS
+              value: "-Xms256m -Xmx256m"
+            - name: XPACK_MONITORING_ENABLED
+              value: "false"
+            - name: LOGSTASH_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: pipeline-config
+                  key: LOGSTASH_USER
+            - name: LOGSTASH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: elk-secret
+                  key: LOGSTASH_PASSWORD
+
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              memory: 1536Mi
+
+          readinessProbe:
+            tcpSocket:
+              port: 9600
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          volumeMounts:
+            - name: pipeline
+              mountPath: /usr/share/logstash/pipeline
+              readOnly: true
+
+      volumes:
+        - name: pipeline
+          configMap:
+            name: logstash-pipeline
