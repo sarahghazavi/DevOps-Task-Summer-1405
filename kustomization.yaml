@@ -5,27 +5,15 @@ namespace: devops
 
 resources:
   - k8s/namespace.yaml
-  - k8s/services/kafka.yaml
-  - k8s/services/elasticsearch.yaml
-  - k8s/statefulsets/kafka.yaml
-  - k8s/statefulsets/elasticsearch.yaml
-  - k8s/jobs/kafka-init.yaml
-  - k8s/jobs/es-setup.yaml
-  - k8s/jobs/kibana-setup.yaml
-  - k8s/storage/rsyslog.yaml
-  - k8s/services/rsyslog.yaml
-  - k8s/services/ftp.yaml
-  - k8s/deployments/rsyslog.yaml
-  - k8s/deployments/log-generator.yaml
-  - k8s/deployments/ftp.yaml
-  - k8s/deployments/logstash.yaml
-  - k8s/deployments/kibana.yaml
-  - k8s/services/kibana.yaml
-  - k8s/storage/nginx.yaml
-  - k8s/deployments/nginx.yaml
-  - k8s/services/nginx.yaml
-  - k8s/deployments/akhq.yaml
-  - k8s/services/akhq.yaml
+  - k8s/nginx.yaml
+  - k8s/kafka.yaml
+  - k8s/elasticsearch.yaml
+  - k8s/rsyslog.yaml
+  - k8s/ftp.yaml
+  - k8s/log-generator.yaml
+  - k8s/logstash.yaml
+  - k8s/kibana.yaml
+  - k8s/akhq.yaml
 
 configMapGenerator:
   - name: pipeline-config

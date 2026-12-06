@@ -188,9 +188,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(src["iran"]["hOffset"], 2 * src["iran"]["population"])
         self.assertEqual(src["iran"]["vOffset"], 100)
 
-    def test_kibana_and_akhq_and_ops_portal(self):
+    def test_kibana_and_akhq(self):
         wait_http("http://127.0.0.1:8080", {200, 301, 302, 307})
-        wait_http("http://127.0.0.1:8888/healthz", {200})
         headers = {"Authorization": auth_header("elastic", ELASTIC_PASSWORD), "kbn-xsrf": "true"}
         wait_http("http://127.0.0.1:5601/api/status", {200}, headers, tries=60, delay=5)
         code, _, body = http("http://127.0.0.1:5601/api/saved_objects/_find?type=dashboard", headers)

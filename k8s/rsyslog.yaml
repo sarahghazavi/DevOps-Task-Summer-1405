@@ -73,3 +73,41 @@ spec:
         - name: spool
           persistentVolumeClaim:
             claimName: rsyslog-spool
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rsyslog
+spec:
+  type: ClusterIP
+  selector:
+    app: rsyslog
+  ports:
+    - name: syslog
+      port: 5140
+      targetPort: 5140
+      protocol: TCP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rsyslog-logs
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rsyslog-spool
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi

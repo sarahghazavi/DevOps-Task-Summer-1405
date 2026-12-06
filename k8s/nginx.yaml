@@ -70,3 +70,32 @@ spec:
         - name: ssl
           persistentVolumeClaim:
             claimName: nginx-ssl
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+spec:
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  selector:
+    app: nginx
+  ports:
+    - name: local-https
+      port: 8090
+      targetPort: 8090
+    - name: net-https
+      port: 8008
+      targetPort: 8008
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nginx-ssl
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 128Mi

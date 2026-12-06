@@ -16,12 +16,12 @@ jobs:
         run: python tests/test_log_format.py -v
       - name: Compose config
         run: docker compose config --quiet
-      - name: Build nginx (RPM-in-Docker) and test config
+      - name: Build nginx and test config
         run: |
           docker compose build nginx
           docker compose run --rm --no-deps nginx nginx -t
       - name: Build pipeline images
-        run: docker compose build rsyslog log-generator ftp ops-portal es-setup
+        run: docker compose build rsyslog log-generator ftp es-setup
 
   smoke:
     runs-on: ubuntu-latest
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Start core nginx + kafka + rsyslog
         run: |
-          docker compose up -d --build nginx kafka kafka-init rsyslog log-generator ftp ops-portal
+          docker compose up -d --build nginx kafka kafka-init rsyslog log-generator ftp
           sleep 25
           curl -kfsS https://127.0.0.1:8090/healthz
           curl -kfsS -o /dev/null -w "%{http_code}" -u devops:devops1405 https://127.0.0.1:8090/local/ | grep 200

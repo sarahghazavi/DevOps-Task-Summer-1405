@@ -261,64 +261,6 @@ services:
       LOGSTASH_PASSWORD: ${LOGSTASH_PASSWORD:-DevOps_LS_1405}
     networks: [devops]
 
-  ops-portal:
-    build:
-      context: ./ops-portal
-    container_name: devops-ops-portal
-    restart: unless-stopped
-    environment:
-      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-DevOps_ES_1405}
-      NGINX_USER: ${NGINX_USER:-devops}
-      NGINX_PASSWORD: ${NGINX_PASSWORD:-devops1405}
-    ports:
-      - "8888:8888"
-    networks: [devops]
-
-  prometheus:
-    image: prom/prometheus:v2.54.1
-    pull_policy: missing
-    container_name: devops-prometheus
-    restart: unless-stopped
-    profiles: ["monitoring"]
-    volumes:
-      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - prometheus-data:/prometheus
-    command:
-      - --config.file=/etc/prometheus/prometheus.yml
-      - --storage.tsdb.retention.time=12h
-    ports:
-      - "9090:9090"
-    networks: [devops]
-
-  blackbox:
-    image: prom/blackbox-exporter:v0.25.0
-    pull_policy: missing
-    container_name: devops-blackbox
-    restart: unless-stopped
-    profiles: ["monitoring"]
-    volumes:
-      - ./monitoring/blackbox/config.yml:/config/blackbox.yml:ro
-    command: ["--config.file=/config/blackbox.yml"]
-    networks: [devops]
-
-  grafana:
-    image: grafana/grafana:11.2.0
-    pull_policy: missing
-    container_name: devops-grafana
-    restart: unless-stopped
-    profiles: ["monitoring"]
-    environment:
-      GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: devops1405
-      GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_SERVER_ROOT_URL: http://localhost:3000
-    volumes:
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
-      - grafana-data:/var/lib/grafana
-    ports:
-      - "3000:3000"
-    networks: [devops]
 
 volumes:
   kafka-data:
@@ -326,8 +268,6 @@ volumes:
   rsyslog-logs:
   rsyslog-spool:
   es-data:
-  prometheus-data:
-  grafana-data:
 
 networks:
   devops:

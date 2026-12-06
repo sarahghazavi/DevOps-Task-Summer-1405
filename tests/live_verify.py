@@ -232,17 +232,6 @@ def main() -> int:
 
     code, _, _ = http("http://127.0.0.1:8080/")
     (ok if code in {200, 301, 302, 307} else fail)(f"AKHQ {code}")
-    code, _, body = http("http://127.0.0.1:8888/healthz")
-    (ok if code == 200 and body.strip() == b"ok" else fail)(f"ops portal {code} {body!r}")
-    code, _, body = http("http://127.0.0.1:8888/api/status")
-    status = json.loads(body)
-    (ok if status.get("anon_blocked") and status.get("net_redirect") else fail)(
-        f"ops flags auth={status.get('anon_blocked')} redirect={status.get('net_redirect')}"
-    )
-    code, _, body = http("http://127.0.0.1:3000/api/health")
-    (ok if code == 200 and "database" in json.loads(body) else fail)(f"Grafana {code}")
-    code, _, _ = http("http://127.0.0.1:9090/-/ready")
-    (ok if code == 200 else fail)(f"Prometheus {code}")
 
     print()
     print(f"SUMMARY  passed={len(oks)}  failed={len(fails)}")
