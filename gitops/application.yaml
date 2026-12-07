@@ -16,6 +16,11 @@ spec:
     namespace: devops
 
   syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
+      allowEmpty: false
     syncOptions:
       - Prune=false
       - FailOnSharedResource=true
