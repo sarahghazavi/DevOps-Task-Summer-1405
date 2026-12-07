@@ -41,7 +41,7 @@ configMapGenerator:
 images:
 - name: devops-net-nginx
   newName: ghcr.io/sarahghazavi/devops-task-summer-1405-nginx
-  digest: sha256:e64a501e1a350cfa82bd7b8b20bb24890114a117398b0838ebb53ba12cc3f93a
+  digest: sha256:a38c5aa2f6014a876efc7e33928c37483411b867709f043a1ce14175fa526cea
 - name: devops-net-rsyslog
   newName: ghcr.io/sarahghazavi/devops-task-summer-1405-rsyslog
   digest: sha256:c331ee882680d51851662d4bc087912b7b7d898c934b8357cef5c85ef5ae23b9
