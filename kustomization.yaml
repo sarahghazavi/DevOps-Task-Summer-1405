@@ -37,3 +37,23 @@ configMapGenerator:
   - name: logstash-pipeline
     files:
       - logstash.conf=elk/logstash/pipeline/logstash.conf
+
+images:
+- name: devops-net-nginx
+  newName: ghcr.io/sarahghazavi/devops-task-summer-1405-nginx
+  digest: sha256:a38c5aa2f6014a876efc7e33928c37483411b867709f043a1ce14175fa526cea
+- name: devops-net-rsyslog
+  newName: ghcr.io/sarahghazavi/devops-task-summer-1405-rsyslog
+  digest: sha256:c331ee882680d51851662d4bc087912b7b7d898c934b8357cef5c85ef5ae23b9
+- name: devops-net-log-generator
+  newName: ghcr.io/sarahghazavi/devops-task-summer-1405-log-generator
+  digest: sha256:dd4d66f1b822c5649b250bc585fd57fa47a3252e5ab2b2e4cc62e57795df367d
+- name: devops-net-ftp
+  newName: ghcr.io/sarahghazavi/devops-task-summer-1405-ftp
+  digest: sha256:f661285cb3344c84fc4fa0b98359ba685e3359ae28a0fc1565c2a74bb69b4824
+- name: docker.io/library/devops-net-es-setup
+  newName: ghcr.io/sarahghazavi/devops-task-summer-1405-elk-setup
+  digest: sha256:95da2b1e46fc04f36a4e57848b98ca0dcd60235cdfe8836eae455588ad150de6
+- name: docker.io/library/devops-net-kibana-setup
+  newName: ghcr.io/sarahghazavi/devops-task-summer-1405-elk-setup
+  digest: sha256:95da2b1e46fc04f36a4e57848b98ca0dcd60235cdfe8836eae455588ad150de6

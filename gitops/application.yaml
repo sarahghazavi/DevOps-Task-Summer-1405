@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devops
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/sarahghazavi/DevOps-Task-Summer-1405.git
+    targetRevision: feat/k3s-migration
+    path: .
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devops
+
+  syncPolicy:
+    syncOptions:
+      - Prune=false
+      - FailOnSharedResource=true
