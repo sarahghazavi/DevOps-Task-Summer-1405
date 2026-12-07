@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>DevOps Local Zone · تهران</title>
+  <title>DevOps Local Zone · Tehran</title>
   <style>
     :root {
       --bg: #07111f;
@@ -20,7 +20,7 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
-      font-family: Tahoma, "Segoe UI", Vazirmatn, sans-serif;
+      font-family: "Segoe UI", Arial, sans-serif;
       color: var(--text);
       min-height: 100vh;
       background:
@@ -69,7 +69,7 @@
     }
     .clock { font-variant-numeric: tabular-nums; font-size: 28px; margin: 0; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    td, th { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: right; }
+    td, th { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,.06); text-align: left; }
     .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pulse 1.6s infinite; display: inline-block; }
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(52,211,153,.7); }
@@ -84,11 +84,11 @@
   <header>
     <div>
       <span class="badge"><span class="pulse"></span> Local Zone · Port 8090 · HTTPS + Basic Auth</span>
-      <h1>رصدخانه دواپس تهران</h1>
-      <p class="sub">صفحه استاتیک مسیر <b dir="ltr">/local</b> — محتوا دلخواه با تم تهران، چک‌لیست امنیتی Nginx و نمای پایپ‌لاین گردش داده. این صفحه فقط بعد از Basic Authentication دیده می‌شود.</p>
+      <h1>Tehran DevOps Observatory</h1>
+      <p class="sub">A protected static page at <b>/local</b> featuring Nginx security settings and the data pipeline architecture. Access requires Basic Authentication.</p>
     </div>
     <div class="card" style="min-width:210px">
-      <h2>ساعت تهران</h2>
+      <h2>Tehran Time</h2>
       <p class="clock" id="clock">--:--:--</p>
       <p class="sub" id="date"></p>
     </div>
@@ -96,25 +96,25 @@
   <main>
     <section class="grid">
       <article class="card">
-        <h2>نصب Nginx</h2>
-        <p>این کانتینر Nginx را از <b>مخزن RPM راکی‌لینوکس</b> نصب کرده و با Docker بالا آمده است. اسکریپت نصب لوکال/از سورس هم در ریپو هست.</p>
+        <h2>Nginx Deployment</h2>
+        <p>This container uses the official Nginx image. The project supports Docker Compose and Kubernetes (K3s), with separate source and RPM installation workflows.</p>
       </article>
       <article class="card">
-        <h2>امنیت</h2>
+        <h2>Security</h2>
         <p>Version: <span class="ok">Hidden</span></p>
-        <p>XSS Protection: <span class="ok">Enabled</span></p>
-        <p>HTTPS: <span class="ok">Forced (TLS 1.2/1.3)</span></p>
+        <p>Legacy XSS Header: <span class="ok">Enabled</span></p>
+        <p>HTTPS: <span class="ok">Enabled (TLS 1.2/1.3)</span></p>
         <p>MIME sniffing: <span class="ok">Disabled (nosniff)</span></p>
       </article>
       <article class="card">
-        <h2>مسیرها</h2>
+        <h2>Endpoints</h2>
         <p dir="ltr" class="ltr">https://Local-IP:8090/local → static + auth</p>
         <p dir="ltr" class="ltr">https://Local-IP:8008/net → Google</p>
       </article>
     </section>
 
     <section class="card" style="margin-top:16px">
-      <h2>گردش داده</h2>
+      <h2>Data Pipeline</h2>
       <div class="flow">
         <span class="node">Bash Script</span><span class="arrow">→ :5140</span>
         <span class="node">Rsyslog</span><span class="arrow">→ file + Kafka</span>
@@ -126,7 +126,7 @@
 
     <section class="grid" style="margin-top:16px">
       <article class="card">
-        <h2>نمونه لاگ myfirsylog</h2>
+        <h2>Sample myfirsylog Entry</h2>
         <pre id="sample">{
   "iran": {
     "city": "tehran",
@@ -142,21 +142,21 @@
       <article class="card">
         <h2>Tehran snapshot</h2>
         <table>
-          <tr><th>شهر</th><td>تهران</td></tr>
-          <tr><th>جمعیت نمونه</th><td id="pop">—</td></tr>
+          <tr><th>City</th><td>Tehran</td></tr>
+          <tr><th>Sample Population</th><td id="pop">—</td></tr>
           <tr><th>hOffset = 2×population</th><td id="hoff">—</td></tr>
           <tr><th>vOffset</th><td>100</td></tr>
-          <tr><th>شاخص آفتاب</th><td id="sun">—</td></tr>
+          <tr><th>Sun Index</th><td id="sun">—</td></tr>
         </table>
       </article>
     </section>
     <footer>
-      تسک دواپس · مرداد ۱۴۰۵ · Basic Authentication فعال است · Server token مخفی است.
+      DevOps Project · Summer 2026 · Basic Authentication enabled · Nginx version hidden.
     </footer>
   </main>
   <script>
-    const fmt = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const dfmt = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const dfmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tehran", weekday: "long", year: "numeric", month: "long", day: "numeric" });
     function tick() {
       const now = new Date();
       document.getElementById("clock").textContent = fmt.format(now);
@@ -167,9 +167,9 @@
     const population = Math.floor(Math.random() * 14000000) + 1000000;
     const sun0 = 60 + Math.random() * 40;
     const sun1 = (sun0 / 100) * 90;
-    document.getElementById("pop").textContent = population.toLocaleString("fa-IR");
-    document.getElementById("hoff").textContent = (2 * population).toLocaleString("fa-IR");
-    document.getElementById("sun").textContent = sun1.toFixed(2) + "  (از فرمول sun1.city)";
+    document.getElementById("pop").textContent = population.toLocaleString("en-GB");
+    document.getElementById("hoff").textContent = (2 * population).toLocaleString("en-GB");
+    document.getElementById("sun").textContent = sun1.toFixed(2) + "  (calculated from sun1.city)";
   </script>
 </body>
 </html>

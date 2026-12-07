@@ -76,7 +76,7 @@ class NginxScenarioTests(unittest.TestCase):
             {"Authorization": auth_header(NGINX_USER, NGINX_PASSWORD)},
         )
         html = body.decode("utf-8", "replace")
-        self.assertIn("رصدخانه", html)
+        self.assertIn("Tehran DevOps Observatory", html)
         self.assertIn("/local", html)
         server = hdrs.get("Server", "")
         self.assertNotRegex(server, r"nginx/\d")

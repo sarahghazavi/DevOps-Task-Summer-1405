@@ -344,14 +344,14 @@ def configure_kibana():
 
     create_visualization(
         "devops-log-count",
-        "تعداد لاگ myfirsylog",
+        "myfirsylog Log Count",
         "metric",
         [{"id": "1", "enabled": True, "type": "count", "params": {}, "schema": "metric"}],
         dv,
     )
     create_visualization(
         "devops-city-pie",
-        "توزیع شهر",
+        "City Distribution",
         "pie",
         [
             {"id": "1", "enabled": True, "type": "count", "params": {}, "schema": "metric"},
@@ -367,7 +367,7 @@ def configure_kibana():
     )
     create_visualization(
         "devops-pop-hist",
-        "هیستوگرام جمعیت تهران",
+        "Tehran Population Histogram",
         "histogram",
         [
             {"id": "1", "enabled": True, "type": "count", "params": {}, "schema": "metric"},
@@ -383,7 +383,7 @@ def configure_kibana():
     )
     create_visualization(
         "devops-sun-avg",
-        "میانگین شاخص آفتاب sun1.city",
+        "Average Sun Index (sun1.city)",
         "metric",
         [
             {
@@ -398,7 +398,7 @@ def configure_kibana():
     )
     create_visualization(
         "devops-rate",
-        "نرخ لاگ در زمان",
+        "Log Rate Over Time",
         "line",
         [
             {"id": "1", "enabled": True, "type": "count", "params": {}, "schema": "metric"},
@@ -437,7 +437,7 @@ def configure_kibana():
     ]
     dash = {
         "attributes": {
-            "title": "DevOps myfirsylog — داشبورد نمونه ۱",
+            "title": "DevOps myfirsylog — Dashboard 1",
             "hits": 0,
             "description": "Sample Kibana dashboard for the data-flow scenario",
             "panelsJSON": json.dumps(panels),
@@ -458,7 +458,7 @@ def configure_kibana():
 
     dash2 = {
         "attributes": {
-            "title": "DevOps Tehran demographics — داشبورد نمونه ۲",
+            "title": "DevOps Tehran Demographics — Dashboard 2",
             "hits": 0,
             "description": "Population / men / women / hOffset sample dashboard",
             "panelsJSON": json.dumps(

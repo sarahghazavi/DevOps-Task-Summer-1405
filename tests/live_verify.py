@@ -67,8 +67,8 @@ def main() -> int:
 
     code, headers, body = http("https://127.0.0.1:8090/local/", auth("devops", "devops1405"))
     html = body.decode("utf-8", "replace")
-    (ok if code == 200 and "رصدخانه" in html else fail)(
-        f"8090/local with auth -> {code} has_page={'رصدخانه' in html}"
+    (ok if code == 200 and "Tehran DevOps Observatory" in html else fail)(
+        f"8090/local with auth -> {code} has_page={'Tehran DevOps Observatory' in html}"
     )
     server = headers.get("Server", "")
     (ok if server == "nginx" or not re.search(r"nginx/\d", server) else fail)(
