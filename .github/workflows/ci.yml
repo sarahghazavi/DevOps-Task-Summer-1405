@@ -157,15 +157,15 @@ jobs:
 
             test "$published" = true
 
-            digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}).*/\\1/p' "$push_log")
+            digest=$(grep -oE 'digest: sha256:[0-9a-f]{64}([[:space:]]|$)' "$push_log" | awk '{print $2}')
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
 
-            printf '%s %s\\n' "$component" "$digest" >> "$digest_file"
+            echo "$component $digest" >> "$digest_file"
 
             echo "Published: $target" >> "$GITHUB_STEP_SUMMARY"
           done <<< "$images"
 
-          digests=$(python -c 'import json,sys; print(json.dumps(dict(line.split() for line in open(sys.argv[1]))))' "$digest_file")
+          digests=$(python3 -c 'import json,sys; print(json.dumps(dict(line.split() for line in open(sys.argv[1]))))' "$digest_file")
           echo "digests=$digests" >> "$GITHUB_OUTPUT"
 
       - name: Diagnostics on failure
