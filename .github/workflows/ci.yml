@@ -4,36 +4,107 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  validate:
+  validate-build-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - name: Unit tests
         run: python tests/test_log_format.py -v
-      - name: Compose config
-        run: docker compose config --quiet
-      - name: Build nginx and test config
-        run: |
-          docker compose build nginx
-          docker compose run --rm --no-deps nginx nginx -t
-      - name: Build pipeline images
-        run: docker compose build rsyslog log-generator ftp es-setup
 
-  smoke:
-    runs-on: ubuntu-latest
-    needs: validate
-    steps:
-      - uses: actions/checkout@v4
-      - name: Start core nginx + kafka + rsyslog
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Validate Kubernetes manifests
+        run: kubectl kustomize . > /tmp/manifests.yaml
+
+      - name: Build custom images
         run: |
-          docker compose up -d --build nginx kafka kafka-init rsyslog log-generator ftp
-          sleep 25
-          curl -kfsS https://127.0.0.1:8090/healthz
-          curl -kfsS -o /dev/null -w "%{http_code}" -u devops:devops1405 https://127.0.0.1:8090/local/ | grep 200
-          code=$(curl -k -s -o /dev/null -w "%{http_code}" https://127.0.0.1:8008/net)
+          docker compose build \
+            nginx \
+            rsyslog \
+            log-generator \
+            ftp \
+            es-setup
+
+      - name: Validate Nginx configuration
+        run: docker compose run --rm --no-deps nginx nginx -t
+
+      - name: Start core services
+        run: |
+          docker compose up -d --no-build \
+            nginx kafka kafka-init rsyslog log-generator ftp
+
+      - name: Test Nginx
+        run: |
+          timeout 120 bash -c '
+            until curl -kfsS https://127.0.0.1:8090/healthz >/dev/null; do
+              sleep 3
+            done
+          '
+
+          curl -kfsS https://127.0.0.1:8008/healthz
+
+          code=$(curl -ksS -o /dev/null -w "%{http_code}" \
+            https://127.0.0.1:8090/local/)
+          test "$code" = "401"
+
+          code=$(curl -ksS -o /dev/null -w "%{http_code}" \
+            -u devops:devops1405 \
+            https://127.0.0.1:8090/local/)
+          test "$code" = "200"
+
+          code=$(curl -ksS -o /dev/null -w "%{http_code}" \
+            https://127.0.0.1:8008/net)
           test "$code" = "302"
-          docker compose down -v
+
+      - name: Test Rsyslog file output
+        run: |
+          timeout 120 bash -c '
+            until docker compose exec -T rsyslog \
+              grep -q "hello devops" /var/log/devops/myfirstlog.log; do
+              sleep 3
+            done
+          '
+
+      - name: Test Kafka data flow
+        run: |
+          docker compose exec -T kafka \
+            /opt/kafka/bin/kafka-topics.sh \
+            --bootstrap-server kafka:9092 \
+            --describe --topic devops-logs
+
+          docker compose exec -T kafka \
+            /opt/kafka/bin/kafka-console-consumer.sh \
+            --bootstrap-server kafka:9092 \
+            --topic devops-logs \
+            --from-beginning \
+            --max-messages 1 \
+            --timeout-ms 30000 \
+            > /tmp/kafka-message.txt
+
+          grep -q "hello devops" /tmp/kafka-message.txt
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=80
+
+      - name: Cleanup CI environment
+        if: always()
+        run: docker compose down -v --remove-orphans
