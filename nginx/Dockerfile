@@ -1,6 +1,7 @@
 # Nginx via official Docker image (scenario 1.b)
 # RPM install is in Dockerfile.rpm + nginx/rpm/install-rpm.sh
 FROM nginx:1.27-alpine
+LABEL org.opencontainers.image.source="https://github.com/sarahghazavi/DevOps-Task-Summer-1405"
 
 RUN apk add --no-cache openssl apache2-utils curl && \
     mkdir -p /etc/nginx/ssl /usr/share/nginx/html/local /run && \
