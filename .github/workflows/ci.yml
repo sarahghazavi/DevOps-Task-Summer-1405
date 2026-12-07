@@ -106,7 +106,7 @@ jobs:
 
       - name: Publish tested images to GHCR
         id: publish
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/k3s-migration'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -180,7 +180,7 @@ jobs:
 
   promote-images:
     needs: validate-build-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/k3s-migration'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
 

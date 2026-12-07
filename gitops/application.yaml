@@ -8,7 +8,7 @@ spec:
 
   source:
     repoURL: https://github.com/sarahghazavi/DevOps-Task-Summer-1405.git
-    targetRevision: feat/k3s-migration
+    targetRevision: main
     path: .
 
   destination:
