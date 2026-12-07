@@ -1,0 +1,7 @@
+{
+  "nginx": "8e96c722822068b4f4cde8a30511cbf9c405e82a",
+  "rsyslog": "f268744c03005e045f70f752857ad4ba4d06a93f",
+  "log-generator": "0acadd291a341ed96b1a585c28e6868836f12b4f",
+  "ftp": "33e67da2de84432ef66942e0951810cd66728cd5",
+  "elk-setup": "28c365c0643ccba38ffb1b92928941a72d64853c"
+}

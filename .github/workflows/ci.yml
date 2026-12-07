@@ -6,12 +6,16 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   validate-build-test:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digests: ${{ steps.publish.outputs.digests }}
 
     steps:
       - name: Checkout repository
@@ -101,6 +105,7 @@ jobs:
           grep -q "hello devops" /tmp/kafka-message.txt
 
       - name: Publish tested images to GHCR
+        id: publish
         if: github.event_name == 'push' && github.ref == 'refs/heads/feat/k3s-migration'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -110,7 +115,10 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
             -u "$GITHUB_ACTOR" --password-stdin
 
-          trap 'docker logout ghcr.io >/dev/null' EXIT
+          digest_file="$(mktemp)"
+          push_log="$(mktemp)"
+
+          trap 'docker logout ghcr.io >/dev/null; rm -f "$digest_file" "$push_log"' EXIT
 
           IMAGE_PREFIX="ghcr.io/${GITHUB_REPOSITORY,,}"
           TAG="sha-${GITHUB_SHA}"
@@ -134,10 +142,31 @@ jobs:
 
             docker image inspect "$source" >/dev/null
             docker tag "$source" "$target"
-            docker push "$target"
+            published=false
+
+            for attempt in 1 2 3; do
+              if docker push "$target" 2>&1 | tee "$push_log"; then
+                published=true
+                break
+              fi
+
+              if [ "$attempt" -lt 3 ]; then
+                sleep $((attempt * 10))
+              fi
+            done
+
+            test "$published" = true
+
+            digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}).*/\\1/p' "$push_log")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+            printf '%s %s\\n' "$component" "$digest" >> "$digest_file"
 
             echo "Published: $target" >> "$GITHUB_STEP_SUMMARY"
           done <<< "$images"
+
+          digests=$(python -c 'import json,sys; print(json.dumps(dict(line.split() for line in open(sys.argv[1]))))' "$digest_file")
+          echo "digests=$digests" >> "$GITHUB_OUTPUT"
 
       - name: Diagnostics on failure
         if: failure()
@@ -148,3 +177,48 @@ jobs:
       - name: Cleanup CI environment
         if: always()
         run: docker compose down -v --remove-orphans
+
+  promote-images:
+    needs: validate-build-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/k3s-migration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Promote deployment images
+        env:
+          IMAGE_DIGESTS: ${{ needs.validate-build-test.outputs.digests }}
+        run: |
+          set -euo pipefail
+
+          remote_head=$(git ls-remote origin "$GITHUB_REF" | awk '{print $1}')
+
+          if [ "$remote_head" != "$GITHUB_SHA" ]; then
+            echo "Branch has advanced; skipping stale promotion."
+            exit 0
+          fi
+
+          python3 gitops/promote-images.py
+
+          if git diff --quiet -- kustomization.yaml gitops/image-sources.json; then
+            echo "No promotion required."
+            exit 0
+          fi
+
+          kubectl kustomize . > /tmp/promoted-manifests.yaml
+          git diff --check
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- kustomization.yaml gitops/image-sources.json
+          git commit -m "chore(gitops): promote validated application images"
+          git push origin "HEAD:$GITHUB_REF"
