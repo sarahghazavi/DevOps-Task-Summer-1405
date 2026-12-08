@@ -92,6 +92,10 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: kibana-setup
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   completions: 1
   parallelism: 1
