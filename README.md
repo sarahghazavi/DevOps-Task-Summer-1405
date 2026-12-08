@@ -1,6 +1,6 @@
-# DevOps Project — Kubernetes & GitOps
+# DevOps Project - Kubernetes & GitOps
 
-A hands-on DevOps project implementing a containerized web server
+A DevOps project implementing a containerized web server
 and an end-to-end log processing pipeline, deployed on Kubernetes
 and managed through automated CI/CD and GitOps.
 
@@ -42,8 +42,6 @@ Rsyslog writes incoming events to persistent storage and forwards them
 to Kafka. Logstash consumes Kafka messages, extracts structured fields
 and indexes documents in Elasticsearch. Kibana provides dashboards,
 while AKHQ provides access to Kafka topics and consumer groups.
-
-FTP exposes the collected log files through a shared read-only volume.
 
 ### CI/CD and GitOps Architecture
 
@@ -113,9 +111,7 @@ The CI runner does not require direct access to the Kubernetes API.
 
 ## Service Endpoints
 
-The reference deployment runs on a single Ubuntu VM with K3s.
-
-Replace `<node-ip>` with the address of the Kubernetes node.
+The reference deployment runs on a single Ubuntu VM with K3s. (Replace `<node-ip>` with the address of the Kubernetes node)
 
 | Service | Endpoint | Access |
 |---|---|---|
@@ -146,16 +142,11 @@ Docker Compose provides an alternative to the Kubernetes deployment.
 - Access to the required container registries.
 - Elasticsearch-compatible kernel settings.
 
-Clone the repository:
+Clone the repository and prepare the local environment file:
 
 ```bash
 git clone https://github.com/sarahghazavi/DevOps-Task-Summer-1405.git
 cd DevOps-Task-Summer-1405
-```
-
-Prepare the local environment file:
-
-```bash
 cp -n .env.example .env
 chmod 600 .env
 ```
