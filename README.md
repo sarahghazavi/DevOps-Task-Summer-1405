@@ -621,6 +621,46 @@ Argo CD restored the desired value without replacing application Pods.
 The rollback test restored the exact previous Nginx image digest.
 All existing PVC identities and unrelated Pod identities were preserved.
 
+## Runtime Incident and Recovery
+
+On December 8, 2026, following a VM reboot, the Nginx
+container entered CrashLoopBackOff with an exec format error.
+
+Investigation confirmed:
+
+- The host and container architectures were compatible.
+- The affected local image contained a zero-byte entrypoint.
+- OpenSSL shared libraries could not be loaded.
+- Two previously deployed cached images remained usable.
+- System journal messages indicated possible unclean shutdowns.
+- No direct filesystem or disk I/O errors were found in the
+  inspected kernel logs.
+
+The observations were consistent with local image or snapshot
+corruption. The precise underlying storage failure mechanism
+was not established.
+
+Recovery was performed through a Git commit restoring a
+previously validated immutable Nginx image digest.
+
+Argo CD automatically reconciled the deployment. Nginx
+configuration validation and both HTTPS health endpoints
+passed. All unrelated Pod identities and all five PVC
+identities were preserved.
+
+No cluster restart, volume deletion or manual synchronization
+was required.
+
+The recovered image predates the removal of an unused RPM
+specification file. The current source-tree tracking value was
+intentionally retained because that removal did not affect
+the main Nginx Docker image contents. This is a documented
+exception to the normal image promotion workflow.
+
+The incident demonstrates application recovery using GitOps
+but does not establish storage integrity or disaster recovery
+guarantees.
+
 ## Security and Limitations
 
 This repository is designed for educational and demonstration purposes.
