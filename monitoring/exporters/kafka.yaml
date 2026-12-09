@@ -16,6 +16,12 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
 
+      # Resolve short broker names advertised by Kafka.
+      dnsPolicy: ClusterFirst
+      dnsConfig:
+        searches:
+          - devops.svc.cluster.local
+
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
