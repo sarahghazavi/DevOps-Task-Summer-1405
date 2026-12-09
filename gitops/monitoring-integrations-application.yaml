@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-integrations
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/sarahghazavi/DevOps-Task-Summer-1405.git
+    targetRevision: main
+    path: monitoring
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
+      allowEmpty: false
+
+    syncOptions:
+      - ServerSideApply=true
+      - FailOnSharedResource=true
+      - Prune=false

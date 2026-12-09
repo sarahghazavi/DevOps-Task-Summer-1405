@@ -1,0 +1,46 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: devops-tcp
+  labels:
+    release: monitoring
+spec:
+  jobName: devops-tcp
+  interval: 60s
+  scrapeTimeout: 15s
+  module: tcp_connect
+
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+
+  targets:
+    staticConfig:
+      static:
+        - nginx.devops.svc.cluster.local:8090
+        - nginx.devops.svc.cluster.local:8008
+        - kafka.devops.svc.cluster.local:9092
+        - elasticsearch.devops.svc.cluster.local:9200
+        - kibana.devops.svc.cluster.local:5601
+        - ftp.devops.svc.cluster.local:21
+        - rsyslog.devops.svc.cluster.local:5140
+        - akhq.devops.svc.cluster.local:8080
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: devops-http
+  labels:
+    release: monitoring
+spec:
+  jobName: devops-http
+  interval: 60s
+  scrapeTimeout: 15s
+  module: http_2xx
+
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+
+  targets:
+    staticConfig:
+      static:
+        - http://kibana.devops.svc.cluster.local:5601/login
