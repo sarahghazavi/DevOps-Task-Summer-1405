@@ -16,6 +16,10 @@ resources:
   - k8s/akhq.yaml
 
 configMapGenerator:
+  - name: nginx-metrics-config
+    files:
+      - metrics.conf=k8s/nginx-metrics.conf
+
   - name: pipeline-config
     literals:
       - KAFKA_BROKER=kafka:9092
