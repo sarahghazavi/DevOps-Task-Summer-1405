@@ -1,0 +1,49 @@
+name: Mirror Kube State Metrics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Install Skopeo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+
+      - name: Mirror official image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+
+          SOURCE="registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0"
+          TARGET="ghcr.io/${OWNER}/devops-task-summer-1405-kube-state-metrics:v2.20.0"
+
+          echo "$GHCR_TOKEN" | skopeo login \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin ghcr.io
+
+          skopeo copy --all --preserve-digests \
+            "docker://$SOURCE" \
+            "docker://$TARGET"
+
+          SOURCE_HASH=$(skopeo inspect --raw \
+            "docker://$SOURCE" | sha256sum | cut -d' ' -f1)
+
+          TARGET_HASH=$(skopeo inspect --raw \
+            "docker://$TARGET" | sha256sum | cut -d' ' -f1)
+
+          test "$SOURCE_HASH" = "$TARGET_HASH"
+
+          echo "PASS: Image digests match"
+          echo "Image: $TARGET"
+          echo "Digest: sha256:$TARGET_HASH"
