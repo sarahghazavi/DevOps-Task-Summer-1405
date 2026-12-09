@@ -6,6 +6,7 @@ namespace: monitoring
 resources:
   - exporters/blackbox.yaml
   - probes/devops-services.yaml
+  - servicemonitors/argocd.yaml
 
 configMapGenerator:
   - name: blackbox-config
