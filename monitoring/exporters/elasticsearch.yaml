@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: elasticsearch-exporter
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: elasticsearch-exporter
+
+  template:
+    metadata:
+      labels:
+        app: elasticsearch-exporter
+
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: elasticsearch-exporter
+          image: docker.io/prometheuscommunity/elasticsearch-exporter:v1.10.0
+          imagePullPolicy: IfNotPresent
+
+          args:
+            - --es.uri=http://elasticsearch.devops.svc.cluster.local:9200
+            - --es.all
+            - --es.indices
+            - --es.timeout=15s
+
+          envFrom:
+            - secretRef:
+                name: elasticsearch-exporter-auth
+
+          ports:
+            - name: metrics
+              containerPort: 9114
+
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          readinessProbe:
+            tcpSocket:
+              port: metrics
+            periodSeconds: 10
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: elasticsearch-exporter
+  labels:
+    app: elasticsearch-exporter
+spec:
+  type: ClusterIP
+
+  selector:
+    app: elasticsearch-exporter
+
+  ports:
+    - name: metrics
+      port: 9114
+      targetPort: metrics
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: elasticsearch-exporter
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: elasticsearch-exporter
+
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s
+      scrapeTimeout: 30s

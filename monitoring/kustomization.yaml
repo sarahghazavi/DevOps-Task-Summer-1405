@@ -6,6 +6,7 @@ namespace: monitoring
 resources:
   - exporters/blackbox.yaml
   - exporters/kafka.yaml
+  - exporters/elasticsearch.yaml
   - probes/devops-services.yaml
   - servicemonitors/argocd.yaml
 
