@@ -286,7 +286,7 @@ Before deploying, ensure that:
 - The local-path StorageClass is available.
 - Required third-party images can be pulled or are preloaded.
 - The node IP and FTP passive address match the target environment.
-- The local `.env` file contains a valid AKHQ reader password hash.
+- A shared lab administrator password is available.
 
 The reference lab used locally imported third-party images where
 direct upstream registry access was restricted.
@@ -682,3 +682,58 @@ fresh-cluster GitOps bootstrap were not independently validated.
 
 The project demonstrates the practical integration of containerization,
 Kubernetes, automated CI/CD and declarative GitOps workflows.
+
+## Lab Credential Management
+
+Human-facing Kubernetes services use the standardized
+username `admin`.
+
+| Service | Username | Password policy | Access |
+|---|---|---|---|
+| Grafana | admin | Shared | Administrator |
+| Argo CD | admin | Shared | Administrator |
+| Nginx | admin | Shared | Basic Auth |
+| AKHQ | admin | Shared | Reader |
+| Elasticsearch | admin | Shared | Superuser |
+| Kibana | admin | Shared | Superuser |
+| FTP | admin | Dedicated | Read-only |
+
+Internal service credentials remain independent.
+
+Application credentials are stored outside Git in:
+
+    ~/projects/lab-config/k8s-credentials.json
+
+The credential file must retain mode 600 and should
+be backed up securely.
+
+For fresh installations, the Secret bootstrap prompts
+for the shared lab password and generates independent
+internal credentials.
+
+After Elasticsearch becomes available, open a
+localhost-only port forward:
+
+    kubectl -n devops port-forward svc/elasticsearch 19200:9200
+
+Then run:
+
+    python3 scripts/ensure-elk-admin.py
+
+The recovery script creates the administrator if missing
+and validates authentication without overwriting an
+existing account.
+
+Grafana and Argo CD administrator credentials must
+be configured separately during fresh-cluster recovery.
+
+Use SSH tunnels when accessing HTTP-based interfaces.
+
+FTP uses a dedicated password because its transport
+is not encrypted.
+
+Shared human credentials are a lab-only convenience
+and are not recommended for production environments.
+
+The complete fresh-cluster credential recovery procedure
+has not been independently tested.

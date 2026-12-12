@@ -5,6 +5,8 @@ import base64
 import json
 import os
 import secrets
+import getpass
+import hashlib
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,17 +25,13 @@ if STORE.exists():
     credentials = json.loads(STORE.read_text())
 
 else:
-    env = {}
+    password = getpass.getpass("Shared lab admin password: ")
+    confirm = getpass.getpass("Confirm password: ")
 
-    for line in (ROOT / ".env").read_text().splitlines():
-        if line.strip() and not line.startswith("#") and "=" in line:
-            key, value = line.split("=", 1)
-            env[key] = value
+    if not password or password != confirm:
+        raise SystemExit("Invalid password confirmation")
 
-    reader_hash = env["AKHQ_READER_PASSWORD_SHA256"]
-
-    if len(reader_hash) != 64:
-        raise SystemExit("Invalid AKHQ password hash")
+    reader_hash = hashlib.sha256(password.encode()).hexdigest()
 
     akhq_config = f"""micronaut:
   server:
@@ -48,7 +46,7 @@ akhq:
   security:
     default-group: no-roles
     basic-auth:
-      - username: devops-reader
+      - username: admin
         password: "{reader_hash}"
         groups:
           - reader
@@ -56,7 +54,7 @@ akhq:
 
     credentials = {
         "nginx-secret": {
-            "NGINX_PASSWORD": secrets.token_hex(16),
+            "NGINX_PASSWORD": password,
         },
         "ftp-secret": {
             "FTP_PASSWORD": secrets.token_hex(16),
