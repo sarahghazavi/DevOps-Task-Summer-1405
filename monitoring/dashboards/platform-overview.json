@@ -10,7 +10,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "refresh": "1m",
   "time": {
@@ -248,7 +248,7 @@
     },
     {
       "id": 5,
-      "title": "GitOps Apps Ready",
+      "title": "GitOps Ready",
       "description": "Expected Argo CD applications confirmed Healthy and Synced.",
       "type": "stat",
       "datasource": {
@@ -320,7 +320,7 @@
     },
     {
       "id": 6,
-      "title": "Nodes Ready",
+      "title": "Ready Nodes",
       "description": "Number of Kubernetes nodes in Ready state.",
       "type": "stat",
       "datasource": {
@@ -387,6 +387,114 @@
       }
     },
     {
+      "id": 13,
+      "type": "row",
+      "title": "Endpoint Availability",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Endpoint Status Map",
+      "description": "Latest valid Blackbox probe results. UP: successful probe. DOWN: failed probe. UNKNOWN: missing or invalid scrape. TCP success does not guarantee application health.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "label_replace((min(probe_success{job=\"devops-tcp\",instance=\"nginx.devops.svc.cluster.local:8008\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"nginx.devops.svc.cluster.local:8008\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"Nginx :8008\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-tcp\",instance=\"nginx.devops.svc.cluster.local:8090\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"nginx.devops.svc.cluster.local:8090\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"Nginx :8090\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-tcp\",instance=\"kafka.devops.svc.cluster.local:9092\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"kafka.devops.svc.cluster.local:9092\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"Kafka :9092\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-tcp\",instance=\"elasticsearch.devops.svc.cluster.local:9200\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"elasticsearch.devops.svc.cluster.local:9200\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"Elasticsearch\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-tcp\",instance=\"kibana.devops.svc.cluster.local:5601\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"kibana.devops.svc.cluster.local:5601\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"Kibana TCP\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-http\",instance=\"http://kibana.devops.svc.cluster.local:5601/login\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-http\",instance=\"http://kibana.devops.svc.cluster.local:5601/login\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"Kibana HTTP\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-tcp\",instance=\"akhq.devops.svc.cluster.local:8080\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"akhq.devops.svc.cluster.local:8080\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"AKHQ :8080\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-tcp\",instance=\"rsyslog.devops.svc.cluster.local:5140\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"rsyslog.devops.svc.cluster.local:5140\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"Rsyslog :5140\", \"__name__\", \".*\")\n or \nlabel_replace((min(probe_success{job=\"devops-tcp\",instance=\"ftp.devops.svc.cluster.local:21\",namespace=\"monitoring\"} and on(job, instance, namespace) (up{job=\"devops-tcp\",instance=\"ftp.devops.svc.cluster.local:21\",namespace=\"monitoring\"} == 1)) or vector(-1)), \"endpoint\", \"FTP :21\", \"__name__\", \".*\")",
+          "legendFormat": "{{endpoint}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "UNKNOWN",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "UNKNOWN",
+                  "color": "gray",
+                  "index": 0
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 1
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": false
+      }
+    },
+    {
       "id": 7,
       "type": "row",
       "title": "Infrastructure Resources",
@@ -394,7 +502,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 12,
         "w": 24,
         "h": 1
       }
@@ -410,7 +518,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 13,
         "w": 6,
         "h": 8
       },
@@ -482,7 +590,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 6,
+        "y": 13,
         "w": 6,
         "h": 8
       },
@@ -554,7 +662,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 6,
+        "y": 13,
         "w": 6,
         "h": 8
       },
@@ -626,7 +734,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 6,
+        "y": 13,
         "w": 6,
         "h": 4
       },
@@ -691,7 +799,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 10,
+        "y": 17,
         "w": 6,
         "h": 4
       },
