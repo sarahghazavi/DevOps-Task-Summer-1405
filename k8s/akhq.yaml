@@ -16,6 +16,8 @@ spec:
     metadata:
       labels:
         app: akhq
+      annotations:
+        devops.lab/credentials-revision: "2"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false

@@ -29,6 +29,10 @@ spec:
             - name: ftp-control
               containerPort: 21
 
+          env:
+            - name: FTP_USER
+              value: "admin"
+
           envFrom:
             - configMapRef:
                 name: pipeline-config

@@ -33,10 +33,7 @@ spec:
 
           env:
             - name: NGINX_USER
-              valueFrom:
-                configMapKeyRef:
-                  name: pipeline-config
-                  key: NGINX_USER
+              value: "admin"
             - name: NGINX_PASSWORD
               valueFrom:
                 secretKeyRef:
