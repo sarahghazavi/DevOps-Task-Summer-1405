@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: monitoring
 
 resources:
+  - dashboards
   - exporters/blackbox.yaml
   - exporters/kafka.yaml
   - exporters/elasticsearch.yaml
