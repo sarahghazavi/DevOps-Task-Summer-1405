@@ -10,7 +10,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 4,
+  "version": 5,
   "editable": true,
   "refresh": "1m",
   "time": {
@@ -18,7 +18,37 @@
     "to": "now"
   },
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "pod_namespace",
+        "label": "Pod Namespace",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values(kube_pod_info, namespace)",
+        "query": {
+          "query": "label_values(kube_pod_info, namespace)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ],
+          "selected": true
+        },
+        "options": []
+      }
+    ]
   },
   "annotations": {
     "list": []
@@ -1755,6 +1785,172 @@
         "graphMode": "none",
         "textMode": "auto",
         "justifyMode": "center"
+      }
+    },
+    {
+      "id": 28,
+      "type": "row",
+      "title": "Pod Resource Usage & Allocation",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 29,
+      "type": "table",
+      "title": "Pod Resource Details",
+      "description": "Active pods filtered by namespace. CPU is shown in millicores and memory in MiB. Requests and limits are sums of configured container resources. Missing values are not zero. N/A indicates missing resource allocation data. Partial container limits do not represent a guaranteed total pod limit.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max by (pod_key,column) (label_join(((label_replace((sum by (namespace,pod) (max by (namespace,pod,container) (rate(container_cpu_usage_seconds_total{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",pod!=\"\",namespace=~\"${pod_namespace:regex}\"}[5m]))) * 1000),\"column\",\"CPU Used (m)\",\"pod\",\".+\") or label_replace((sum by (namespace,pod) (max by (namespace,pod,container) (container_memory_working_set_bytes{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\",pod!=\"\",namespace=~\"${pod_namespace:regex}\"})) / 1048576),\"column\",\"Memory Used (MiB)\",\"pod\",\".+\") or label_replace((sum by (namespace,pod) (max by (namespace,pod,container) (kube_pod_container_resource_requests{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",resource=\"cpu\",unit=\"core\"})) * 1000),\"column\",\"CPU Requests (m)\",\"pod\",\".+\") or label_replace((sum by (namespace,pod) (max by (namespace,pod,container) (kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",resource=\"cpu\",unit=\"core\"})) * 1000),\"column\",\"CPU Limits (m)\",\"pod\",\".+\") or label_replace((sum by (namespace,pod) (max by (namespace,pod,container) (kube_pod_container_resource_requests{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",resource=\"memory\",unit=\"byte\"})) / 1048576),\"column\",\"Memory Requests (MiB)\",\"pod\",\".+\") or label_replace((sum by (namespace,pod) (max by (namespace,pod,container) (kube_pod_container_resource_limits{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",resource=\"memory\",unit=\"byte\"})) / 1048576),\"column\",\"Memory Limits (MiB)\",\"pod\",\".+\") or label_replace((max by (namespace,pod) (kube_pod_status_ready{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",condition=\"true\"})),\"column\",\"Ready\",\"pod\",\".+\") or label_replace((sum by (namespace,pod) (max by (namespace,pod,container) (kube_pod_container_status_restarts_total{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\"}))),\"column\",\"Restarts\",\"pod\",\".+\")) and on(namespace,pod) (max by (namespace,pod) (kube_pod_status_phase{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",phase=~\"Running|Pending|Unknown\"} == 1))),\"pod_key\",\"/\",\"namespace\",\"pod\"))) or on(pod_key,column) (max by(pod_key,column) (label_join((label_replace((0 * max by(namespace,pod) (kube_pod_status_phase{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",phase=~\"Running|Pending|Unknown\"} == 1) - 1),\"column\",\"CPU Requests (m)\",\"pod\",\".+\") or label_replace((0 * max by(namespace,pod) (kube_pod_status_phase{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",phase=~\"Running|Pending|Unknown\"} == 1) - 1),\"column\",\"CPU Limits (m)\",\"pod\",\".+\") or label_replace((0 * max by(namespace,pod) (kube_pod_status_phase{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",phase=~\"Running|Pending|Unknown\"} == 1) - 1),\"column\",\"Memory Requests (MiB)\",\"pod\",\".+\") or label_replace((0 * max by(namespace,pod) (kube_pod_status_phase{job=\"kube-state-metrics\",namespace=~\"${pod_namespace:regex}\",phase=~\"Running|Pending|Unknown\"} == 1) - 1),\"column\",\"Memory Limits (MiB)\",\"pod\",\".+\")),\"pod_key\",\"/\",\"namespace\",\"pod\")))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "editorMode": "code"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Value(?: #[A-Z])?$",
+            "renamePattern": "Reading"
+          }
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "pod_key",
+            "columnField": "column",
+            "valueField": "Reading",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^pod_key.*$",
+            "renamePattern": "Pod"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Pod": 0,
+              "CPU Used (m)": 1,
+              "Memory Used (MiB)": 2,
+              "CPU Requests (m)": 3,
+              "CPU Limits (m)": 4,
+              "Memory Requests (MiB)": 5,
+              "Memory Limits (MiB)": 6,
+              "Ready": 7,
+              "Restarts": 8
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "N/A",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "N/A"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pod"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 340
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ready"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Not Ready",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "Ready",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Memory Used (MiB)",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false
+        }
       }
     }
   ]
