@@ -10,7 +10,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 7,
+  "version": 8,
   "editable": true,
   "refresh": "1m",
   "time": {
@@ -2607,6 +2607,10 @@
                       "Completed": {
                         "text": "Completed",
                         "color": "green"
+                      },
+                      "Unknown": {
+                        "text": "Unknown",
+                        "color": "gray"
                       }
                     }
                   }

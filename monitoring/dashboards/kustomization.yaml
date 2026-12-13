@@ -5,6 +5,9 @@ configMapGenerator:
   - name: devops-platform-overview-dashboard
     files:
       - platform-overview.json
+      - kafka-monitoring.json
+      - elasticsearch-monitoring.json
+      - nginx-monitoring.json
 
 generatorOptions:
   disableNameSuffixHash: true
