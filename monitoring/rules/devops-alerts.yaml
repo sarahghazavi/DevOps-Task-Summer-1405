@@ -1,0 +1,96 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: devops-platform-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: devops.availability
+      rules:
+        - alert: DevOpsEndpointDown
+          expr: probe_success{job=~"(.*/)?devops-(http|tcp)"} == 0
+          for: 2m
+          labels:
+            severity: critical
+            component: availability
+          annotations:
+            summary: "DevOps endpoint is unavailable"
+            description: "Endpoint {{ $labels.instance }} has failed its probe for 2 minutes."
+
+        - alert: DevOpsProbeMetricsMissing
+          expr: (count(count by(job, instance) (probe_success{job=~"(.*/)?devops-(http|tcp)"})) or vector(0)) < 9
+          for: 3m
+          labels:
+            severity: critical
+            component: monitoring
+          annotations:
+            summary: "DevOps probe metrics are missing"
+            description: "Expected 9 probe targets but only {{ $value }} are reporting metrics."
+
+    - name: devops.kafka
+      rules:
+        - alert: KafkaHighConsumerLag
+          expr: sum by(consumergroup, topic) (kafka_consumergroup_lag{job="kafka-exporter"} >= 0) > 100
+          for: 5m
+          labels:
+            severity: warning
+            component: kafka
+          annotations:
+            summary: "Kafka consumer lag is high"
+            description: "Consumer group {{ $labels.consumergroup }} has lag {{ $value }} on topic {{ $labels.topic }}."
+
+        - alert: KafkaUnderReplicatedPartitions
+          expr: sum by(topic) (kafka_topic_partition_under_replicated_partition{job="kafka-exporter"}) > 0
+          for: 5m
+          labels:
+            severity: warning
+            component: kafka
+          annotations:
+            summary: "Kafka has under-replicated partitions"
+            description: "Topic {{ $labels.topic }} has {{ $value }} under-replicated partitions."
+
+    - name: devops.elasticsearch
+      rules:
+        - alert: ElasticsearchClusterRed
+          expr: elasticsearch_cluster_health_status{job="elasticsearch-exporter",color="red"} == 1
+          for: 2m
+          labels:
+            severity: critical
+            component: elasticsearch
+          annotations:
+            summary: "Elasticsearch cluster health is RED"
+            description: "Elasticsearch has reported RED cluster health for 2 minutes."
+
+        - alert: ElasticsearchClusterYellow
+          expr: elasticsearch_cluster_health_status{job="elasticsearch-exporter",color="yellow"} == 1
+          for: 10m
+          labels:
+            severity: warning
+            component: elasticsearch
+          annotations:
+            summary: "Elasticsearch cluster health is YELLOW"
+            description: "Elasticsearch has reported YELLOW cluster health for 10 minutes."
+
+        - alert: ElasticsearchHighHeap
+          expr: 100 * sum(elasticsearch_jvm_memory_used_bytes{job="elasticsearch-exporter",area="heap"}) / sum(elasticsearch_jvm_memory_max_bytes{job="elasticsearch-exporter",area="heap"}) > 85
+          for: 5m
+          labels:
+            severity: warning
+            component: elasticsearch
+          annotations:
+            summary: "Elasticsearch JVM heap usage is high"
+            description: "Elasticsearch heap usage is {{ printf \"%.1f\" $value }} percent."
+
+    - name: devops.nginx
+      rules:
+        - alert: NginxUnavailable
+          expr: nginx_up{job="monitoring/nginx-exporter"} == 0
+          for: 2m
+          labels:
+            severity: critical
+            component: nginx
+          annotations:
+            summary: "Nginx is unavailable"
+            description: "Nginx exporter cannot collect Nginx status from {{ $labels.instance }}."

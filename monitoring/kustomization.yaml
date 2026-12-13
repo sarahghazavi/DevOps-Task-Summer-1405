@@ -11,6 +11,7 @@ resources:
   - probes/devops-services.yaml
   - servicemonitors/argocd.yaml
   - podmonitors/nginx.yaml
+  - rules/devops-alerts.yaml
 
 configMapGenerator:
   - name: blackbox-config
