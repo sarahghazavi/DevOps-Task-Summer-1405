@@ -104,6 +104,13 @@ prometheus:
               storage: 5Gi
 
 grafana:
+  sidecar:
+    dashboards:
+      searchNamespace: monitoring
+      resource: configmap
+    datasources:
+      searchNamespace: monitoring
+      resource: configmap
   enabled: true
   replicas: 1
   defaultDashboardsEnabled: true
