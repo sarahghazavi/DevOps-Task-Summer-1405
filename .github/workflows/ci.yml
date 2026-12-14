@@ -46,6 +46,20 @@ jobs:
             ftp \
             es-setup
 
+      - name: Test FTP stability and read-only access
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+
+          FTP_IMAGE=$(docker compose config --format json | python -c '
+          import json, sys
+          config = json.load(sys.stdin)
+          service = config["services"]["ftp"]
+          print(service.get("image") or config["name"] + "-ftp")
+          ')
+
+          python tests/test_ftp_stability.py "$FTP_IMAGE"
+
       - name: Validate Nginx configuration
         run: docker compose run --rm --no-deps nginx nginx -t
 
