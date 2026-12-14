@@ -1170,10 +1170,34 @@
   ],
   "links": [
     {
+      "title": "Overview",
       "type": "link",
-      "title": "Platform Overview",
       "url": "/d/devops-platform-overview",
-      "targetBlank": false
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "tooltip": "Open Overview dashboard"
+    },
+    {
+      "title": "Kafka",
+      "type": "link",
+      "url": "/d/devops-kafka-monitoring",
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "tooltip": "Open Kafka dashboard"
+    },
+    {
+      "title": "Nginx",
+      "type": "link",
+      "url": "/d/devops-nginx-monitoring",
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "tooltip": "Open Nginx dashboard"
     }
   ]
 }

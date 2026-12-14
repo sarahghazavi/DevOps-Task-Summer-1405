@@ -53,7 +53,38 @@
   "annotations": {
     "list": []
   },
-  "links": [],
+  "links": [
+    {
+      "title": "Kafka",
+      "type": "link",
+      "url": "/d/devops-kafka-monitoring",
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "tooltip": "Open Kafka dashboard"
+    },
+    {
+      "title": "Elasticsearch",
+      "type": "link",
+      "url": "/d/devops-elasticsearch-monitoring",
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "tooltip": "Open Elasticsearch dashboard"
+    },
+    {
+      "title": "Nginx",
+      "type": "link",
+      "url": "/d/devops-nginx-monitoring",
+      "icon": "dashboard",
+      "keepTime": true,
+      "includeVars": false,
+      "targetBlank": false,
+      "tooltip": "Open Nginx dashboard"
+    }
+  ],
   "panels": [
     {
       "id": 1,
