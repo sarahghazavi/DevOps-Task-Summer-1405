@@ -105,6 +105,10 @@ prometheus:
 
 grafana:
   sidecar:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 96Mi
     dashboards:
       searchNamespace: monitoring
       resource: configmap
@@ -137,9 +141,9 @@ grafana:
   resources:
     requests:
       cpu: 100m
-      memory: 128Mi
-    limits:
       memory: 384Mi
+    limits:
+      memory: 512Mi
 
 alertmanager:
   enabled: true
