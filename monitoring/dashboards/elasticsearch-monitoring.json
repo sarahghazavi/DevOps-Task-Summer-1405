@@ -471,7 +471,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * sum(elasticsearch_jvm_memory_used_bytes{job=\"elasticsearch-exporter\",area=\"heap\"}) / sum(elasticsearch_jvm_memory_max_bytes{job=\"elasticsearch-exporter\"})",
+          "expr": "100 * sum(elasticsearch_jvm_memory_used_bytes{job=\"elasticsearch-exporter\",area=\"heap\"}) / sum(elasticsearch_jvm_memory_max_bytes{job=\"elasticsearch-exporter\",area=\"heap\"})",
           "legendFormat": "JVM Heap Usage",
           "editorMode": "code",
           "instant": true,
@@ -633,7 +633,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * sum(elasticsearch_jvm_memory_used_bytes{job=\"elasticsearch-exporter\",area=\"heap\"}) / sum(elasticsearch_jvm_memory_max_bytes{job=\"elasticsearch-exporter\"})",
+          "expr": "100 * sum(elasticsearch_jvm_memory_used_bytes{job=\"elasticsearch-exporter\",area=\"heap\"}) / sum(elasticsearch_jvm_memory_max_bytes{job=\"elasticsearch-exporter\",area=\"heap\"})",
           "legendFormat": "Heap",
           "editorMode": "code",
           "instant": false,
@@ -1040,7 +1040,7 @@
     {
       "id": 17,
       "title": "Garbage Collection Time per Second",
-      "description": "",
+      "description": "Garbage collection time in milliseconds per second, aggregated across collectors. This is not individual GC pause latency.",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -1059,8 +1059,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(elasticsearch_jvm_gc_collection_seconds_sum{job=\"elasticsearch-exporter\"}[5m]))",
-          "legendFormat": "GC seconds/s",
+          "expr": "1000 * (sum(rate(elasticsearch_jvm_gc_collection_seconds_sum{job=\"elasticsearch-exporter\"}[5m])))",
+          "legendFormat": "GC time (ms/s)",
           "editorMode": "code",
           "instant": false,
           "range": true
@@ -1068,9 +1068,9 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
+          "unit": "suffix:ms/s",
           "noValue": "N/A",
-          "decimals": 2,
+          "decimals": 3,
           "min": 0,
           "color": {
             "mode": "palette-classic"

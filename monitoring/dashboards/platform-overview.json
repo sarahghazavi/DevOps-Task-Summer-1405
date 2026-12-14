@@ -1835,7 +1835,7 @@
       "id": 29,
       "type": "table",
       "title": "Pod Resource Details",
-      "description": "Active pods filtered by namespace. CPU is shown in millicores and memory in MiB. Requests and limits are sums of configured container resources. Missing values are not zero. N/A indicates missing resource allocation data. Partial container limits do not represent a guaranteed total pod limit.",
+      "description": "Resource usage and allocation for active pods. CPU usage is averaged over 5 minutes. Memory usage represents the container working set. N/A means no allocation value was reported. Requests and limits are sums of reported regular container values and may be partial when some containers have no configured resources. Restarts represent the current pod lifetime.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
