@@ -152,6 +152,8 @@ alertmanager:
     type: ClusterIP
 
   alertmanagerSpec:
+    useExistingSecret: true
+    configSecret: devops-alertmanager-telegram-config
     replicas: 1
     retention: 120h
 
