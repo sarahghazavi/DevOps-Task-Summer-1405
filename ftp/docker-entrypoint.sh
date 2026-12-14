@@ -2,7 +2,7 @@
 set -euo pipefail
 
 FTP_USER="${FTP_USER:-ftpuser}"
-FTP_PASSWORD="${FTP_PASSWORD:-ftp1405}"
+FTP_PASSWORD="${FTP_PASSWORD:?FTP_PASSWORD must be set}"
 PASV_ADDR="${FTP_PASV_ADDRESS:-127.0.0.1}"
 
 sed -i "s/^pasv_address=.*/pasv_address=${PASV_ADDR}/" /etc/vsftpd.conf
