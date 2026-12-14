@@ -54,7 +54,7 @@ images:
   digest: sha256:dd4d66f1b822c5649b250bc585fd57fa47a3252e5ab2b2e4cc62e57795df367d
 - name: devops-net-ftp
   newName: ghcr.io/sarahghazavi/devops-task-summer-1405-ftp
-  digest: sha256:8957e459a9d6ce888142754b8127bc3909b25a0da4ab11e6a2fee9eaee908cc7
+  digest: sha256:be73d2b059839ade6d5ad4e5e157d59dc75db82638cb3a0a0e9ffa87977f3ed7
 - name: docker.io/library/devops-net-es-setup
   newName: ghcr.io/sarahghazavi/devops-task-summer-1405-elk-setup
   digest: sha256:95da2b1e46fc04f36a4e57848b98ca0dcd60235cdfe8836eae455588ad150de6
