@@ -151,6 +151,9 @@ cp -n .env.example .env
 chmod 600 .env
 ```
 
+Set `FTP_PASSWORD` to a unique random password in `.env` before running Docker Compose.
+No default FTP password is provided.
+
 Review the environment variables before starting the services.
 The example credentials are intended only for disposable local
 development environments.
@@ -571,6 +574,8 @@ Additional Compose-oriented integration tests are provided in:
 These integration tests assume the local Compose environment and
 its corresponding lab credentials. They are not Kubernetes-native
 verification scripts.
+
+Set the `FTP_PASSWORD` environment variable to the same password configured for Compose before running these tests. Set `FTP_USER` as well if using a non-default username.
 
 ## Validation Results
 

@@ -109,7 +109,7 @@ services:
     restart: unless-stopped
     environment:
       FTP_USER: ${FTP_USER:-ftpuser}
-      FTP_PASSWORD: ${FTP_PASSWORD:-ftp1405}
+      FTP_PASSWORD: ${FTP_PASSWORD:?Set FTP_PASSWORD in .env or environment}
       FTP_PASV_ADDRESS: ${FTP_PASV_ADDRESS:-127.0.0.1}
     ports:
       - "21:21"

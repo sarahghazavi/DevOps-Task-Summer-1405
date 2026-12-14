@@ -31,6 +31,12 @@ jobs:
       - name: Unit tests
         run: python tests/test_log_format.py -v
 
+      - name: Generate temporary FTP credentials
+        run: |
+          password="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+          echo "::add-mask::$password"
+          printf 'FTP_PASSWORD=%s\n' "$password" >> "$GITHUB_ENV"
+
       - name: Validate Docker Compose
         run: docker compose config --quiet
 

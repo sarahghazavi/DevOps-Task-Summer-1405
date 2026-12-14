@@ -18,7 +18,7 @@ NGINX_USER = os.environ.get("NGINX_USER", "devops")
 NGINX_PASSWORD = os.environ.get("NGINX_PASSWORD", "devops1405")
 ELASTIC_PASSWORD = os.environ.get("ELASTIC_PASSWORD", "DevOps_ES_1405")
 FTP_USER = os.environ.get("FTP_USER", "ftpuser")
-FTP_PASSWORD = os.environ.get("FTP_PASSWORD", "ftp1405")
+FTP_PASSWORD = os.environ.get("FTP_PASSWORD")
 
 
 def auth_header(user, pwd):
@@ -102,6 +102,7 @@ class NginxScenarioTests(unittest.TestCase):
 
 class PipelineTests(unittest.TestCase):
     def test_rsyslog_file_via_ftp(self):
+        self.assertTrue(FTP_PASSWORD, "FTP_PASSWORD must be set")
         deadline = time.time() + 90
         last_err = None
         content = ""

@@ -7,6 +7,7 @@ import ftplib
 import http.client as httpclient
 import io
 import json
+import os
 import re
 import ssl
 import subprocess
@@ -128,10 +129,13 @@ def main() -> int:
     else:
         fail("could not parse JSON from rsyslog line")
 
+    password = os.environ.get("FTP_PASSWORD")
+    if not password:
+        raise RuntimeError("FTP_PASSWORD must be set")
     ftp = ftplib.FTP()
     ftp.connect("127.0.0.1", 21, timeout=10)
     welcome = ftp.getwelcome()
-    ftp.login("ftpuser", "ftp1405")
+    ftp.login(os.environ.get("FTP_USER", "ftpuser"), password)
     names = ftp.nlst()
     buf = io.BytesIO()
     if "myfirstlog.log" in names:

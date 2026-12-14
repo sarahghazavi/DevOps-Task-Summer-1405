@@ -8,6 +8,7 @@ if (-not $NoBuild) {
 } else {
   docker compose up -d
 }
+if ($LASTEXITCODE -ne 0) { throw "Compose startup failed" }
 Write-Host "Waiting for core health..."
 Start-Sleep -Seconds 8
 docker compose ps
@@ -17,6 +18,6 @@ Nginx local:  https://localhost:8090/local/   (devops / devops1405)
 Nginx net:    https://localhost:8008/net
 AKHQ:         http://localhost:8080
 Kibana:       http://localhost:5601           (elastic / DevOps_ES_1405)
-FTP:          ftp://localhost  user=ftpuser pass=ftp1405
+FTP:          ftp://localhost  credentials configured in .env
 
 "@
