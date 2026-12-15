@@ -21,10 +21,24 @@ spec:
       enableServiceLinks: false
       terminationGracePeriodSeconds: 15
 
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
       initContainers:
         - name: wait-rsyslog
           image: devops-net-log-generator:latest
           imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           command: ["/bin/sh", "-ec"]
           args:
             - |
@@ -41,6 +55,13 @@ spec:
         - name: log-generator
           image: devops-net-log-generator:latest
           imagePullPolicy: IfNotPresent
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
 
           envFrom:
             - configMapRef:
